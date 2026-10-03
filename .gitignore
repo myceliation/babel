@@ -1,0 +1,5 @@
+preview/
+PUSH_TO_GITHUB.bat
+node_modules/
+.DS_Store
+Thumbs.db

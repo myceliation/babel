@@ -1,0 +1,466 @@
+<title>Pinacotheca of Babel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout after two early-web references:
+   - Lynch & Horton, Web Style Guide, 2nd ed. (Yale University Press, 2002): pages no wider than
+     760 px for 800 × 600 screens; Georgia for reading text, Verdana for headings; lines of
+     50–70 characters; a standard header on every page and a footer giving origin and age.
+   - Krug, Don't Make Me Think (New Riders, 2000): site ID at top left, a search box on every page,
+     tabs whose active tab joins the page below, and a page name that matches the tab.
+   Colors: only the 216 browser-safe colors (00 33 66 99 CC FF), each also one of the archive's 4,096.
+   One deliberate light look, as on the web of the period. */
+:root {
+  --outer: #ccc;
+  --panel: #fff;
+  --ink: #000;
+  --navy: #036;
+  --tab: #9cf;
+  --tab-hover: #ccf;
+  --rule: #999;
+  --muted: #666;
+  --note: #ffc;
+  --note-rule: #cc9;
+  --link: #03c;
+  --visited: #639;
+  --alert: #c00;
+  --mark: #f90;
+  --mat: #000;
+  --on-navy: #fff;
+  --serif: Georgia, Gelasio, "Times New Roman", Times, serif;
+  --sans: Verdana, "DejaVu Sans", "Bitstream Vera Sans", Tahoma, Geneva, sans-serif;
+  --mono: "Courier New", Courier, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--outer); }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 15px/1.5 var(--serif); padding-inline: 16px; padding-block: 16px 28px; }
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+a:hover { color: var(--alert); }
+:focus-visible { outline: 2px dotted var(--ink); outline-offset: 1px; }
+button, select, input { font: 12px var(--sans); }
+sup { font-size: 0.75em; line-height: 0; }
+
+#page { max-width: 760px; margin: 0 auto; }
+
+/* Masthead: site ID and the shelf-number box */
+#masthead { background: var(--navy); color: var(--on-navy); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; }
+#siteid { display: flex; align-items: center; gap: 10px; color: var(--on-navy); text-decoration: none; font: bold 22px/1.1 var(--serif); }
+#siteid:visited, #siteid:hover { color: var(--on-navy); }
+#siteid svg { flex: none; width: 30px; height: 30px; }
+#shelf-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#shelf-form label { font: bold 11px var(--sans); }
+#shelf-no { width: 13em; font: 13px var(--mono); padding: 2px 4px; }
+
+/* Tabs */
+#tabs { list-style: none; margin: 10px 0 0; padding: 0 0 0 6px; display: flex; flex-wrap: wrap; gap: 2px; }
+#tabs a { display: block; padding: 4px 10px; font: bold 12px/1.4 var(--sans); color: var(--navy); background: var(--tab); border: 1px solid var(--navy); margin-bottom: -1px; text-decoration: none; }
+#tabs a:hover { background: var(--tab-hover); }
+#tabs a[aria-current="page"] { background: var(--panel); color: var(--ink); border-bottom-color: var(--panel); position: relative; }
+
+#panel { background: var(--panel); border: 1px solid var(--navy); padding: 12px 16px 20px; min-height: 420px; }
+#page-name { font: bold 18px/1.3 var(--sans); color: var(--navy); margin: 0 0 10px; }
+#flash { margin: 0 0 10px; }
+
+.note { background: var(--note); border: 1px solid var(--note-rule); padding: 4px 8px; font: 11px/1.5 var(--sans); margin: 8px 0; }
+.note.err { color: var(--alert); font-weight: bold; }
+.small { font: 11px/1.5 var(--sans); color: var(--muted); margin: 6px 0; }
+
+/* Format bar */
+#format { margin: 0 0 12px; padding: 4px 10px 8px; border: 2px groove var(--outer); font: 12px var(--sans); }
+#format legend { font: bold 11px var(--sans); color: var(--navy); padding: 0 4px; }
+#format .fields { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+#format label { font-weight: bold; }
+.total { font-variant-numeric: tabular-nums; }
+
+/* The plate */
+.stage { box-sizing: content-box; width: 640px; max-width: calc(100% - 2px); aspect-ratio: 640 / 416; background: var(--mat); border: 1px solid var(--ink); display: grid; gap: 1px; }
+.stage canvas { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; image-rendering: pixelated; }
+.stage.multi canvas { cursor: pointer; }
+.stage canvas.selected { outline: 2px solid var(--mark); outline-offset: -2px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font: 12px var(--sans); max-width: 642px; }
+.controls .sep { color: var(--rule); }
+.controls .push { margin-left: auto; }
+.keys { font: 11px var(--sans); color: var(--muted); }
+
+/* Module boxes */
+.box { border: 1px solid var(--navy); margin-top: 14px; max-width: 642px; }
+.box > h2 { margin: 0; background: var(--navy); color: var(--on-navy); font: bold 11px/1.4 var(--sans); padding: 3px 6px; display: flex; justify-content: space-between; gap: 12px; }
+.box > h2 .count { font-weight: normal; font-variant-numeric: tabular-nums; }
+.box > .body { padding: 8px; font: 12px/1.5 var(--sans); }
+pre.digits { font: 13px/1.4 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: calc(8 * 1.4em + 10px); overflow: auto; margin: 0 0 8px; padding: 4px 6px; border: 1px solid var(--rule); background: var(--panel); }
+pre.digits.full { max-height: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+
+/* Tables */
+table.data { border-collapse: collapse; font: 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+table.data th, table.data td { border: 1px solid var(--rule); padding: 3px 8px; text-align: left; vertical-align: top; }
+table.data th { background: var(--outer); font-weight: bold; white-space: nowrap; }
+table.data td { overflow-wrap: anywhere; }
+
+/* Search */
+#drop { border: 1px dashed var(--navy); background: var(--note); padding: 10px; display: grid; gap: 6px; font: 12px var(--sans); }
+#drop.over { background: var(--tab); }
+#drop input { max-width: 100%; }
+
+/* Catalogue */
+.mosaic { display: block; width: 640px; max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--rule); cursor: crosshair; }
+.inspect { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.inspect canvas { width: 128px; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--mat); }
+.inspect .data { flex: 1 1 260px; min-width: 0; }
+
+/* Stacks */
+.stacks { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; max-width: 642px; }
+#hexplan { flex: none; width: 200px; height: 200px; }
+#hexplan .wall { fill: var(--tab); stroke: var(--navy); stroke-width: 1; cursor: pointer; }
+#hexplan .wall:hover { fill: var(--tab-hover); }
+#hexplan .wall.on { fill: var(--mark); }
+#hexplan .shelfline { stroke: var(--navy); stroke-width: 0.6; fill: none; pointer-events: none; }
+#hexplan .door { fill: var(--panel); stroke: var(--navy); stroke-width: 1; cursor: pointer; }
+#hexplan .door:hover { fill: var(--note); }
+#hexplan .shaft { fill: var(--panel); stroke: var(--navy); stroke-width: 1; stroke-dasharray: 3 2; cursor: pointer; }
+#hexplan .shaft:hover { fill: var(--note); }
+#hexplan text { font: bold 10px var(--sans); fill: var(--navy); pointer-events: none; }
+#hexplan .floor { fill: var(--note); stroke: var(--navy); stroke-width: 1; }
+#hexplan :focus { outline: none; }
+#hexplan :focus-visible { stroke: var(--alert); stroke-width: 2.5; }
+.stacks .info { flex: 1 1 300px; min-width: 0; font: 12px/1.5 var(--sans); }
+.crumbs { font: 12px/1.6 var(--sans); margin: 0 0 8px; overflow-wrap: anywhere; }
+.crumbs b { color: var(--navy); }
+#wall { display: block; width: 100%; max-width: 642px; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--panel); margin-top: 12px; cursor: pointer; }
+
+/* Spectrum */
+.swatch { width: 640px; max-width: 100%; aspect-ratio: 640 / 416; border: 1px solid var(--ink); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 12px; font: bold 14px var(--mono); }
+.ribbon { width: 640px; max-width: 100%; display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); height: 22px; border: 1px solid var(--ink); border-top: 0; }
+
+/* About */
+.prose { max-width: 34em; }
+.prose h2 { font: bold 14px/1.3 var(--sans); color: var(--navy); margin: 18px 0 4px; }
+.prose p { margin: 0 0 10px; }
+.prose table.data { margin: 6px 0 10px; }
+
+#footer { text-align: center; font: 11px/1.7 var(--sans); color: var(--muted); padding: 10px 8px 0; }
+#footer p { margin: 0; }
+
+@media (max-width: 600px) {
+  body { padding-inline: 16px; }
+  #panel { padding: 10px 10px 16px; }
+  #siteid { font-size: 19px; }
+  #shelf-no { width: 9em; }
+}
+</style>
+<!--@@BODY@@-->
+<div id="page">
+  <div id="masthead">
+    <a id="siteid" href="#archive">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3.3H23L30 16L23 28.7H9L2 16Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#f90"/></svg>
+      <span>Pinacotheca of Babel</span>
+    </a>
+    <form id="shelf-form" novalidate>
+      <label for="shelf-no">Shelf no.</label>
+      <input type="text" id="shelf-no" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="for example 42">
+      <button type="submit">Go</button>
+    </form>
+  </div>
+
+  <ul id="tabs">
+    <li><a href="#archive" data-room="archive">Archive</a></li>
+    <li><a href="#search" data-room="search">Search</a></li>
+    <li><a href="#sort" data-room="sort">Sort</a></li>
+    <li><a href="#catalogue" data-room="catalogue">Catalogue</a></li>
+    <li><a href="#stacks" data-room="stacks">Stacks</a></li>
+    <li><a href="#procession" data-room="procession">Procession</a></li>
+    <li><a href="#spectrum" data-room="spectrum">Spectrum</a></li>
+    <li><a href="#about" data-room="about">About</a></li>
+  </ul>
+
+  <div id="panel">
+    <h1 id="page-name">Archive</h1>
+    <p id="flash" class="note err" role="alert" hidden></p>
+
+    <fieldset id="format">
+      <legend>Format</legend>
+      <div class="fields">
+        <span><label for="fmt-size">Size</label> <select id="fmt-size"></select></span>
+        <span><label for="fmt-depth">Colors</label> <select id="fmt-depth"></select></span>
+        <span>Shelves: <span class="total" id="fmt-total"></span></span>
+      </div>
+    </fieldset>
+
+    <!-- ARCHIVE -->
+    <div class="room" id="room-archive">
+      <div class="stage" id="arch-stage"></div>
+      <div class="controls">
+        <button type="button" id="prev">&laquo; Previous</button>
+        <button type="button" id="random">Random shelf</button>
+        <button type="button" id="next">Next &raquo;</button>
+        <span class="sep">|</span>
+        <label for="onview">On view</label>
+        <select id="onview">
+          <option value="1">1 shelf</option>
+          <option value="4">4 shelves</option>
+          <option value="16">16 shelves</option>
+          <option value="64">64 shelves</option>
+        </select>
+        <span class="sep">|</span>
+        <a href="#sort" id="arch-sort">Sort this shelf</a>
+        <a href="#" id="save-png">Save picture</a>
+      </div>
+      <p class="small" id="arch-multi" hidden>Click a shelf to select it. Double-click to view it alone.</p>
+      <p class="keys">Keys: &larr; &rarr; step, R picks a random shelf.</p>
+      <div class="box" id="arch-box">
+        <h2><span class="title">Shelf number</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="arch-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <h2><span>Open a saved shelf number</span></h2>
+        <div class="body">
+          <label for="load-shelf">Text file:</label> <input type="file" id="load-shelf" accept=".txt,text/plain">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="room" id="room-search" hidden>
+      <div id="drop">
+        <label for="search-file"><b>Drop a picture here, choose a file, or paste with Ctrl+V.</b></label>
+        <input type="file" id="search-file" accept="image/*">
+        <div class="row">
+          <label><input type="radio" name="fit" id="fit-fill" value="fill" checked> Fill and crop</label>
+          <label><input type="radio" name="fit" id="fit-fit" value="fit"> Fit whole picture</label>
+          <label><input type="checkbox" id="dither" checked> Dither colors</label>
+        </div>
+      </div>
+      <p class="small" id="search-source"></p>
+      <div class="stage" id="search-stage"><canvas id="search-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="open-shelf">Open its shelf</button>
+        <button type="button" id="search-sort">Sort this picture</button>
+      </div>
+      <div class="box" id="search-box">
+        <h2><span class="title">Shelf number</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="search-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SORT -->
+    <div class="room" id="room-sort" hidden>
+      <div class="controls" style="margin: 0 0 8px">
+        <label for="sort-key">Sort by</label>
+        <select id="sort-key">
+          <option value="hue" selected>Hue</option>
+          <option value="lightness">Lightness</option>
+          <option value="value">Color number</option>
+        </select>
+        <label for="sort-path">Lay out along</label>
+        <select id="sort-path">
+          <option value="rows">Rows</option>
+          <option value="columns">Columns</option>
+          <option value="spiral">Spiral from the center</option>
+          <option value="curve" selected>Curve</option>
+        </select>
+        <label><input type="checkbox" id="sort-lines"> Each line separately</label>
+      </div>
+      <div class="stage" id="sort-stage"><canvas id="sort-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="sort-go">Sort</button>
+        <button type="button" id="sort-now">Sort at once</button>
+        <button type="button" id="sort-reset">Start over</button>
+        <span class="sep">|</span>
+        <span id="sort-status" class="total"></span>
+      </div>
+      <p class="small" id="sort-source"></p>
+      <div class="box" id="sort-box">
+        <h2><span class="title">Shelf number of the sorted picture</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" id="sort-open">Open its shelf</button>
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="sort-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOGUE -->
+    <div class="room" id="room-catalogue" hidden>
+      <div class="controls" style="margin: 0 0 8px">
+        <label for="cat-key">Order by</label>
+        <select id="cat-key">
+          <option value="call">Shelf number</option>
+          <option value="picture">Picture number</option>
+          <option value="lightness" selected>Lightness</option>
+          <option value="hue">Hue</option>
+          <option value="symmetry">Symmetry</option>
+          <option value="busyness">Busyness</option>
+        </select>
+        <label for="cat-path">Lay out along</label>
+        <select id="cat-path">
+          <option value="rows">Rows</option>
+          <option value="curve" selected>Curve</option>
+        </select>
+        <button type="button" id="cat-resample">New sample</button>
+      </div>
+      <p class="note" id="cat-status"></p>
+      <canvas class="mosaic" id="cat-canvas" width="640" height="416"></canvas>
+      <div class="box" id="cat-inspect">
+        <h2><span>Shelf under the pointer</span><span class="count" id="cat-pin"></span></h2>
+        <div class="body inspect">
+          <canvas id="cat-zoom" width="64" height="42"></canvas>
+          <div class="data">
+            <table class="data">
+              <tbody>
+                <tr><th>Shelf no.</th><td id="ci-call"></td></tr>
+                <tr><th>Picture no.</th><td id="ci-pic"></td></tr>
+                <tr><th>Lightness</th><td id="ci-light"></td></tr>
+                <tr><th>Hue</th><td id="ci-hue"></td></tr>
+                <tr><th>Symmetry</th><td id="ci-sym"></td></tr>
+                <tr><th>Busyness</th><td id="ci-busy"></td></tr>
+              </tbody>
+            </table>
+            <p class="row" style="margin-top:8px"><button type="button" id="cat-open">Open in the archive</button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STACKS -->
+    <div class="room" id="room-stacks" hidden>
+      <div class="stacks">
+        <svg id="hexplan" viewBox="0 0 200 200" role="group" aria-label="Floor plan of the hexagon"></svg>
+        <div class="info">
+          <p class="crumbs" id="crumbs"></p>
+          <div class="row">
+            <button type="button" id="hex-prev">&laquo; Previous hexagon</button>
+            <button type="button" id="hex-random">Random hexagon</button>
+            <button type="button" id="hex-next">Next hexagon &raquo;</button>
+          </div>
+          <table class="data" style="margin-top:10px">
+            <tbody>
+              <tr><th>Hexagon</th><td id="st-hex"></td></tr>
+              <tr><th>Wall</th><td id="st-wall"></td></tr>
+              <tr><th>Shelf</th><td id="st-shelf"></td></tr>
+              <tr><th>Frame</th><td id="st-frame"></td></tr>
+              <tr><th>Shelf no.</th><td id="st-call"></td></tr>
+            </tbody>
+          </table>
+          <p class="row" style="margin-top:8px"><button type="button" id="st-open">Open in the archive</button></p>
+        </div>
+      </div>
+      <canvas id="wall" width="704" height="105" aria-label="The pictures on the selected wall"></canvas>
+      <p class="small">Each hexagon has four walls of five shelves, and each shelf holds 32 pictures: 640 to a hexagon. The two open sides lead to the neighboring hexagons, and the shaft in the middle drops you somewhere at random.</p>
+    </div>
+
+    <!-- PROCESSION -->
+    <div class="room" id="room-procession" hidden>
+      <div class="stage" id="proc-stage"><canvas id="proc-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="proc-play" aria-pressed="false">Start</button>
+        <button type="button" id="proc-reset">Back to shelf 0</button>
+        <label for="proc-rate">Pace</label>
+        <select id="proc-rate">
+          <option value="1">1 shelf a second</option>
+          <option value="2">2 shelves a second</option>
+          <option value="3">3 shelves a second</option>
+          <option value="4" selected>4 shelves a second</option>
+          <option value="8">8 shelves a second</option>
+          <option value="12">12 shelves a second</option>
+          <option value="24">24 shelves a second</option>
+        </select>
+      </div>
+      <p class="small" id="proc-limit" hidden>At coarse sizes the pace stops at 3 shelves a second, so large areas of the screen do not flash.</p>
+      <table class="data" style="margin-top:10px">
+        <tbody>
+          <tr><th>Shelf</th><td id="proc-n">0</td></tr>
+          <tr><th>Shelves in all</th><td id="proc-total"></td></tr>
+          <tr><th>Time to show them all</th><td id="proc-eta"></td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="proc-done" hidden>Every shelf in this archive has been shown. The procession has started again from shelf 0.</p>
+    </div>
+
+    <!-- SPECTRUM -->
+    <div class="room" id="room-spectrum" hidden>
+      <div class="swatch" id="swatch" role="img" aria-label="The current color"><span id="swatch-hex">#000000</span><span id="swatch-rgb"></span></div>
+      <div class="ribbon" id="ribbon" aria-hidden="true"></div>
+      <div class="controls">
+        <button type="button" id="spec-play" aria-pressed="false">Start</button>
+        <button type="button" id="spec-new">New order</button>
+        <label for="spec-rate">Pace</label>
+        <select id="spec-rate">
+          <option value="1" selected>1 color a second</option>
+          <option value="2">2 colors a second</option>
+          <option value="3">3 colors a second</option>
+        </select>
+      </div>
+      <table class="data" style="margin-top:10px">
+        <tbody>
+          <tr><th>Color</th><td id="spec-step"></td></tr>
+          <tr><th>Time to show them all</th><td id="spec-eta"></td></tr>
+        </tbody>
+      </table>
+      <p class="small">All 16,777,216 web colors in an order shuffled for this visit. The strip shows the last 48. The pace stops at 3 colors a second so the page does not flash.</p>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="room prose" id="room-about" hidden>
+      <p>Pinacotheca of Babel is a re-creation of Jonathan Basile's <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> (2015), which carried Jorge Luis Borges's story &ldquo;The Library of Babel&rdquo; (1941) from books into pictures. Every picture that fits a format is on a shelf: every photograph ever taken at that size, every one never taken, and every page of text small enough to read. Almost all of it is noise.</p>
+
+      <h2>Formats</h2>
+      <p>The original format is 640 &times; 416 pixels in 4,096 colors. Sizes run down to 2 &times; 2 and colors down to black and white. Each combination is its own archive with its own shelf numbers. The smallest are small enough to see whole: 4 &times; 4 in black and white has 65,536 shelves, and the Catalogue shows every one of them.</p>
+
+      <h2>How a picture gets its shelf number</h2>
+      <p>A 640 &times; 416 picture is 266,240 pixels of 12 bits, a string of 3,194,880 bits. A shelf number is the same length. Each archive is a fixed, reversible scramble between the two: a Feistel network in which each half of the string is mixed with pseudo-random bits seeded from the other half. Change one digit of a shelf number and about half the picture changes. Run the scramble backwards and any picture gives up its shelf number exactly, which is what Search does. The scramble is this site's own, so a shelf number opens a different picture here than on the original.</p>
+
+      <h2>What the archive cannot do</h2>
+      <p>A shelf number is as long as the picture it names, up to 961,755 digits. Finding a picture here takes the same information as making it, so the archive gives back only what a visitor brings. Browsing at random will not turn up a recognizable picture: even the roughly 10<sup>120</sup> operations the observable universe could have performed since the Big Bang (Lloyd, <i>Physical Review Letters</i> 88, 2002) cover a vanishing fraction of the shelves.</p>
+
+      <table class="data">
+        <tbody>
+          <tr><th>Picture size</th><td>640 &times; 416 = 266,240 pixels</td></tr>
+          <tr><th>Colors</th><td>4,096 (16 levels each of red, green and blue)</td></tr>
+          <tr><th>Bits per picture</th><td>3,194,880</td></tr>
+          <tr><th>Shelves</th><td>4,096<sup>266,240</sup> &asymp; 5.16 &times; 10<sup>961,754</sup></td></tr>
+          <tr><th>Longest shelf number</th><td>961,755 digits</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Design</h2>
+      <p>The pages follow two references from the early web: Steve Krug's <i>Don't Make Me Think</i> (New Riders, 2000) for the site ID, tabs and page names, and Patrick J. Lynch and Sarah Horton's <a href="https://www.webstyleguide.com/wsg2/"><i>Web Style Guide</i>, 2nd edition</a> (Yale University Press, 2002) for the 760-pixel page, Verdana and Georgia, line length, and the header and footer. Every color on the page comes from the 216-color browser-safe palette, and each of them is also one of the archive's 4,096.</p>
+
+      <h2>Credits</h2>
+      <p>Original: <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> and <a href="https://libraryofbabel.info/">The Library of Babel</a> by Jonathan Basile, after Jorge Luis Borges, &ldquo;La biblioteca de Babel&rdquo; (1941). Pinacotheca of Babel is built by myceliation. The <a href="https://github.com/myceliation/babel">source code</a> is published under the <a href="https://viralpubliclicense.org/VPL.txt">Viral Public License</a>. The curve in Sort and Catalogue follows Jakub &#268;erven&yacute;'s generalized Hilbert curve, gilbert2d.</p>
+    </div>
+  </div>
+
+  <div id="footer">
+    <p>Original: <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> by Jonathan Basile &middot; <a href="https://libraryofbabel.info/">The Library of Babel</a> &middot; after Jorge Luis Borges</p>
+    <p>Pinacotheca of Babel by myceliation &middot; <a href="https://github.com/myceliation/babel">Source code</a> under the <a href="https://viralpubliclicense.org/VPL.txt">Viral Public License</a> &middot; Last updated @@DATE@@</p>
+  </div>
+</div>
+
+<script>
+/*@@ENGINE@@*/
+</script>
+<script>
+/*@@APP@@*/
+</script>

@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A universal image archive after Jonathan Basile's Babel Image Archives.">
+<meta property="og:title" content="Pinacotheca of Babel">
+<meta property="og:description" content="A universal image archive after Jonathan Basile's Babel Image Archives.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23036%22%2F%3E%3Cpath%20d%3D%22M9%203.3H23L30%2016L23%2028.7H9L2%2016Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223.5%22%20fill%3D%22%23f90%22%2F%3E%3C%2Fsvg%3E">
+<title>Pinacotheca of Babel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout after two early-web references:
+   - Lynch & Horton, Web Style Guide, 2nd ed. (Yale University Press, 2002): pages no wider than
+     760 px for 800 × 600 screens; Georgia for reading text, Verdana for headings; lines of
+     50–70 characters; a standard header on every page and a footer giving origin and age.
+   - Krug, Don't Make Me Think (New Riders, 2000): site ID at top left, a search box on every page,
+     tabs whose active tab joins the page below, and a page name that matches the tab.
+   Colors: only the 216 browser-safe colors (00 33 66 99 CC FF), each also one of the archive's 4,096.
+   One deliberate light look, as on the web of the period. */
+:root {
+  --outer: #ccc;
+  --panel: #fff;
+  --ink: #000;
+  --navy: #036;
+  --tab: #9cf;
+  --tab-hover: #ccf;
+  --rule: #999;
+  --muted: #666;
+  --note: #ffc;
+  --note-rule: #cc9;
+  --link: #03c;
+  --visited: #639;
+  --alert: #c00;
+  --mark: #f90;
+  --mat: #000;
+  --on-navy: #fff;
+  --serif: Georgia, Gelasio, "Times New Roman", Times, serif;
+  --sans: Verdana, "DejaVu Sans", "Bitstream Vera Sans", Tahoma, Geneva, sans-serif;
+  --mono: "Courier New", Courier, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--outer); }
+body { margin: 0; background: var(--outer); color: var(--ink); font: 15px/1.5 var(--serif); padding-inline: 16px; padding-block: 16px 28px; }
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+a:hover { color: var(--alert); }
+:focus-visible { outline: 2px dotted var(--ink); outline-offset: 1px; }
+button, select, input { font: 12px var(--sans); }
+sup { font-size: 0.75em; line-height: 0; }
+
+#page { max-width: 760px; margin: 0 auto; }
+
+/* Masthead: site ID and the shelf-number box */
+#masthead { background: var(--navy); color: var(--on-navy); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; }
+#siteid { display: flex; align-items: center; gap: 10px; color: var(--on-navy); text-decoration: none; font: bold 22px/1.1 var(--serif); }
+#siteid:visited, #siteid:hover { color: var(--on-navy); }
+#siteid svg { flex: none; width: 30px; height: 30px; }
+#shelf-form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#shelf-form label { font: bold 11px var(--sans); }
+#shelf-no { width: 13em; font: 13px var(--mono); padding: 2px 4px; }
+
+/* Tabs */
+#tabs { list-style: none; margin: 10px 0 0; padding: 0 0 0 6px; display: flex; flex-wrap: wrap; gap: 2px; }
+#tabs a { display: block; padding: 4px 10px; font: bold 12px/1.4 var(--sans); color: var(--navy); background: var(--tab); border: 1px solid var(--navy); margin-bottom: -1px; text-decoration: none; }
+#tabs a:hover { background: var(--tab-hover); }
+#tabs a[aria-current="page"] { background: var(--panel); color: var(--ink); border-bottom-color: var(--panel); position: relative; }
+
+#panel { background: var(--panel); border: 1px solid var(--navy); padding: 12px 16px 20px; min-height: 420px; }
+#page-name { font: bold 18px/1.3 var(--sans); color: var(--navy); margin: 0 0 10px; }
+#flash { margin: 0 0 10px; }
+
+.note { background: var(--note); border: 1px solid var(--note-rule); padding: 4px 8px; font: 11px/1.5 var(--sans); margin: 8px 0; }
+.note.err { color: var(--alert); font-weight: bold; }
+.small { font: 11px/1.5 var(--sans); color: var(--muted); margin: 6px 0; }
+
+/* Format bar */
+#format { margin: 0 0 12px; padding: 4px 10px 8px; border: 2px groove var(--outer); font: 12px var(--sans); }
+#format legend { font: bold 11px var(--sans); color: var(--navy); padding: 0 4px; }
+#format .fields { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+#format label { font-weight: bold; }
+.total { font-variant-numeric: tabular-nums; }
+
+/* The plate */
+.stage { box-sizing: content-box; width: 640px; max-width: calc(100% - 2px); aspect-ratio: 640 / 416; background: var(--mat); border: 1px solid var(--ink); display: grid; gap: 1px; }
+.stage canvas { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; image-rendering: pixelated; }
+.stage.multi canvas { cursor: pointer; }
+.stage canvas.selected { outline: 2px solid var(--mark); outline-offset: -2px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; font: 12px var(--sans); max-width: 642px; }
+.controls .sep { color: var(--rule); }
+.controls .push { margin-left: auto; }
+.keys { font: 11px var(--sans); color: var(--muted); }
+
+/* Module boxes */
+.box { border: 1px solid var(--navy); margin-top: 14px; max-width: 642px; }
+.box > h2 { margin: 0; background: var(--navy); color: var(--on-navy); font: bold 11px/1.4 var(--sans); padding: 3px 6px; display: flex; justify-content: space-between; gap: 12px; }
+.box > h2 .count { font-weight: normal; font-variant-numeric: tabular-nums; }
+.box > .body { padding: 8px; font: 12px/1.5 var(--sans); }
+pre.digits { font: 13px/1.4 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: calc(8 * 1.4em + 10px); overflow: auto; margin: 0 0 8px; padding: 4px 6px; border: 1px solid var(--rule); background: var(--panel); }
+pre.digits.full { max-height: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+
+/* Tables */
+table.data { border-collapse: collapse; font: 12px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+table.data th, table.data td { border: 1px solid var(--rule); padding: 3px 8px; text-align: left; vertical-align: top; }
+table.data th { background: var(--outer); font-weight: bold; white-space: nowrap; }
+table.data td { overflow-wrap: anywhere; }
+
+/* Search */
+#drop { border: 1px dashed var(--navy); background: var(--note); padding: 10px; display: grid; gap: 6px; font: 12px var(--sans); }
+#drop.over { background: var(--tab); }
+#drop input { max-width: 100%; }
+
+/* Catalogue */
+.mosaic { display: block; width: 640px; max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--rule); cursor: crosshair; }
+.inspect { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.inspect canvas { width: 128px; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--mat); }
+.inspect .data { flex: 1 1 260px; min-width: 0; }
+
+/* Stacks */
+.stacks { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; max-width: 642px; }
+#hexplan { flex: none; width: 200px; height: 200px; }
+#hexplan .wall { fill: var(--tab); stroke: var(--navy); stroke-width: 1; cursor: pointer; }
+#hexplan .wall:hover { fill: var(--tab-hover); }
+#hexplan .wall.on { fill: var(--mark); }
+#hexplan .shelfline { stroke: var(--navy); stroke-width: 0.6; fill: none; pointer-events: none; }
+#hexplan .door { fill: var(--panel); stroke: var(--navy); stroke-width: 1; cursor: pointer; }
+#hexplan .door:hover { fill: var(--note); }
+#hexplan .shaft { fill: var(--panel); stroke: var(--navy); stroke-width: 1; stroke-dasharray: 3 2; cursor: pointer; }
+#hexplan .shaft:hover { fill: var(--note); }
+#hexplan text { font: bold 10px var(--sans); fill: var(--navy); pointer-events: none; }
+#hexplan .floor { fill: var(--note); stroke: var(--navy); stroke-width: 1; }
+#hexplan :focus { outline: none; }
+#hexplan :focus-visible { stroke: var(--alert); stroke-width: 2.5; }
+.stacks .info { flex: 1 1 300px; min-width: 0; font: 12px/1.5 var(--sans); }
+.crumbs { font: 12px/1.6 var(--sans); margin: 0 0 8px; overflow-wrap: anywhere; }
+.crumbs b { color: var(--navy); }
+#wall { display: block; width: 100%; max-width: 642px; height: auto; image-rendering: pixelated; border: 1px solid var(--ink); background: var(--panel); margin-top: 12px; cursor: pointer; }
+
+/* Spectrum */
+.swatch { width: 640px; max-width: 100%; aspect-ratio: 640 / 416; border: 1px solid var(--ink); display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 10px 12px; font: bold 14px var(--mono); }
+.ribbon { width: 640px; max-width: 100%; display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); height: 22px; border: 1px solid var(--ink); border-top: 0; }
+
+/* About */
+.prose { max-width: 34em; }
+.prose h2 { font: bold 14px/1.3 var(--sans); color: var(--navy); margin: 18px 0 4px; }
+.prose p { margin: 0 0 10px; }
+.prose table.data { margin: 6px 0 10px; }
+
+#footer { text-align: center; font: 11px/1.7 var(--sans); color: var(--muted); padding: 10px 8px 0; }
+#footer p { margin: 0; }
+
+@media (max-width: 600px) {
+  body { padding-inline: 16px; }
+  #panel { padding: 10px 10px 16px; }
+  #siteid { font-size: 19px; }
+  #shelf-no { width: 9em; }
+}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
+</head>
+<body>
+<div id="page">
+  <div id="masthead">
+    <a id="siteid" href="#archive">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3.3H23L30 16L23 28.7H9L2 16Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#f90"/></svg>
+      <span>Pinacotheca of Babel</span>
+    </a>
+    <form id="shelf-form" novalidate>
+      <label for="shelf-no">Shelf no.</label>
+      <input type="text" id="shelf-no" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="for example 42">
+      <button type="submit">Go</button>
+    </form>
+  </div>
+
+  <ul id="tabs">
+    <li><a href="#archive" data-room="archive">Archive</a></li>
+    <li><a href="#search" data-room="search">Search</a></li>
+    <li><a href="#sort" data-room="sort">Sort</a></li>
+    <li><a href="#catalogue" data-room="catalogue">Catalogue</a></li>
+    <li><a href="#stacks" data-room="stacks">Stacks</a></li>
+    <li><a href="#procession" data-room="procession">Procession</a></li>
+    <li><a href="#spectrum" data-room="spectrum">Spectrum</a></li>
+    <li><a href="#about" data-room="about">About</a></li>
+  </ul>
+
+  <div id="panel">
+    <h1 id="page-name">Archive</h1>
+    <p id="flash" class="note err" role="alert" hidden></p>
+
+    <fieldset id="format">
+      <legend>Format</legend>
+      <div class="fields">
+        <span><label for="fmt-size">Size</label> <select id="fmt-size"></select></span>
+        <span><label for="fmt-depth">Colors</label> <select id="fmt-depth"></select></span>
+        <span>Shelves: <span class="total" id="fmt-total"></span></span>
+      </div>
+    </fieldset>
+
+    <!-- ARCHIVE -->
+    <div class="room" id="room-archive">
+      <div class="stage" id="arch-stage"></div>
+      <div class="controls">
+        <button type="button" id="prev">&laquo; Previous</button>
+        <button type="button" id="random">Random shelf</button>
+        <button type="button" id="next">Next &raquo;</button>
+        <span class="sep">|</span>
+        <label for="onview">On view</label>
+        <select id="onview">
+          <option value="1">1 shelf</option>
+          <option value="4">4 shelves</option>
+          <option value="16">16 shelves</option>
+          <option value="64">64 shelves</option>
+        </select>
+        <span class="sep">|</span>
+        <a href="#sort" id="arch-sort">Sort this shelf</a>
+        <a href="#" id="save-png">Save picture</a>
+      </div>
+      <p class="small" id="arch-multi" hidden>Click a shelf to select it. Double-click to view it alone.</p>
+      <p class="keys">Keys: &larr; &rarr; step, R picks a random shelf.</p>
+      <div class="box" id="arch-box">
+        <h2><span class="title">Shelf number</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="arch-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+      <div class="box">
+        <h2><span>Open a saved shelf number</span></h2>
+        <div class="body">
+          <label for="load-shelf">Text file:</label> <input type="file" id="load-shelf" accept=".txt,text/plain">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="room" id="room-search" hidden>
+      <div id="drop">
+        <label for="search-file"><b>Drop a picture here, choose a file, or paste with Ctrl+V.</b></label>
+        <input type="file" id="search-file" accept="image/*">
+        <div class="row">
+          <label><input type="radio" name="fit" id="fit-fill" value="fill" checked> Fill and crop</label>
+          <label><input type="radio" name="fit" id="fit-fit" value="fit"> Fit whole picture</label>
+          <label><input type="checkbox" id="dither" checked> Dither colors</label>
+        </div>
+      </div>
+      <p class="small" id="search-source"></p>
+      <div class="stage" id="search-stage"><canvas id="search-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="open-shelf">Open its shelf</button>
+        <button type="button" id="search-sort">Sort this picture</button>
+      </div>
+      <div class="box" id="search-box">
+        <h2><span class="title">Shelf number</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="search-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SORT -->
+    <div class="room" id="room-sort" hidden>
+      <div class="controls" style="margin: 0 0 8px">
+        <label for="sort-key">Sort by</label>
+        <select id="sort-key">
+          <option value="hue" selected>Hue</option>
+          <option value="lightness">Lightness</option>
+          <option value="value">Color number</option>
+        </select>
+        <label for="sort-path">Lay out along</label>
+        <select id="sort-path">
+          <option value="rows">Rows</option>
+          <option value="columns">Columns</option>
+          <option value="spiral">Spiral from the center</option>
+          <option value="curve" selected>Curve</option>
+        </select>
+        <label><input type="checkbox" id="sort-lines"> Each line separately</label>
+      </div>
+      <div class="stage" id="sort-stage"><canvas id="sort-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="sort-go">Sort</button>
+        <button type="button" id="sort-now">Sort at once</button>
+        <button type="button" id="sort-reset">Start over</button>
+        <span class="sep">|</span>
+        <span id="sort-status" class="total"></span>
+      </div>
+      <p class="small" id="sort-source"></p>
+      <div class="box" id="sort-box">
+        <h2><span class="title">Shelf number of the sorted picture</span><span class="count"></span></h2>
+        <div class="body">
+          <pre class="digits"></pre>
+          <div class="row">
+            <button type="button" id="sort-open">Open its shelf</button>
+            <button type="button" data-act="copy">Copy</button>
+            <button type="button" data-act="save">Save as .txt</button>
+            <label><input type="checkbox" id="sort-full" data-act="full"> Show at full length</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOGUE -->
+    <div class="room" id="room-catalogue" hidden>
+      <div class="controls" style="margin: 0 0 8px">
+        <label for="cat-key">Order by</label>
+        <select id="cat-key">
+          <option value="call">Shelf number</option>
+          <option value="picture">Picture number</option>
+          <option value="lightness" selected>Lightness</option>
+          <option value="hue">Hue</option>
+          <option value="symmetry">Symmetry</option>
+          <option value="busyness">Busyness</option>
+        </select>
+        <label for="cat-path">Lay out along</label>
+        <select id="cat-path">
+          <option value="rows">Rows</option>
+          <option value="curve" selected>Curve</option>
+        </select>
+        <button type="button" id="cat-resample">New sample</button>
+      </div>
+      <p class="note" id="cat-status"></p>
+      <canvas class="mosaic" id="cat-canvas" width="640" height="416"></canvas>
+      <div class="box" id="cat-inspect">
+        <h2><span>Shelf under the pointer</span><span class="count" id="cat-pin"></span></h2>
+        <div class="body inspect">
+          <canvas id="cat-zoom" width="64" height="42"></canvas>
+          <div class="data">
+            <table class="data">
+              <tbody>
+                <tr><th>Shelf no.</th><td id="ci-call"></td></tr>
+                <tr><th>Picture no.</th><td id="ci-pic"></td></tr>
+                <tr><th>Lightness</th><td id="ci-light"></td></tr>
+                <tr><th>Hue</th><td id="ci-hue"></td></tr>
+                <tr><th>Symmetry</th><td id="ci-sym"></td></tr>
+                <tr><th>Busyness</th><td id="ci-busy"></td></tr>
+              </tbody>
+            </table>
+            <p class="row" style="margin-top:8px"><button type="button" id="cat-open">Open in the archive</button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STACKS -->
+    <div class="room" id="room-stacks" hidden>
+      <div class="stacks">
+        <svg id="hexplan" viewBox="0 0 200 200" role="group" aria-label="Floor plan of the hexagon"></svg>
+        <div class="info">
+          <p class="crumbs" id="crumbs"></p>
+          <div class="row">
+            <button type="button" id="hex-prev">&laquo; Previous hexagon</button>
+            <button type="button" id="hex-random">Random hexagon</button>
+            <button type="button" id="hex-next">Next hexagon &raquo;</button>
+          </div>
+          <table class="data" style="margin-top:10px">
+            <tbody>
+              <tr><th>Hexagon</th><td id="st-hex"></td></tr>
+              <tr><th>Wall</th><td id="st-wall"></td></tr>
+              <tr><th>Shelf</th><td id="st-shelf"></td></tr>
+              <tr><th>Frame</th><td id="st-frame"></td></tr>
+              <tr><th>Shelf no.</th><td id="st-call"></td></tr>
+            </tbody>
+          </table>
+          <p class="row" style="margin-top:8px"><button type="button" id="st-open">Open in the archive</button></p>
+        </div>
+      </div>
+      <canvas id="wall" width="704" height="105" aria-label="The pictures on the selected wall"></canvas>
+      <p class="small">Each hexagon has four walls of five shelves, and each shelf holds 32 pictures: 640 to a hexagon. The two open sides lead to the neighboring hexagons, and the shaft in the middle drops you somewhere at random.</p>
+    </div>
+
+    <!-- PROCESSION -->
+    <div class="room" id="room-procession" hidden>
+      <div class="stage" id="proc-stage"><canvas id="proc-canvas" width="640" height="416"></canvas></div>
+      <div class="controls">
+        <button type="button" id="proc-play" aria-pressed="false">Start</button>
+        <button type="button" id="proc-reset">Back to shelf 0</button>
+        <label for="proc-rate">Pace</label>
+        <select id="proc-rate">
+          <option value="1">1 shelf a second</option>
+          <option value="2">2 shelves a second</option>
+          <option value="3">3 shelves a second</option>
+          <option value="4" selected>4 shelves a second</option>
+          <option value="8">8 shelves a second</option>
+          <option value="12">12 shelves a second</option>
+          <option value="24">24 shelves a second</option>
+        </select>
+      </div>
+      <p class="small" id="proc-limit" hidden>At coarse sizes the pace stops at 3 shelves a second, so large areas of the screen do not flash.</p>
+      <table class="data" style="margin-top:10px">
+        <tbody>
+          <tr><th>Shelf</th><td id="proc-n">0</td></tr>
+          <tr><th>Shelves in all</th><td id="proc-total"></td></tr>
+          <tr><th>Time to show them all</th><td id="proc-eta"></td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="proc-done" hidden>Every shelf in this archive has been shown. The procession has started again from shelf 0.</p>
+    </div>
+
+    <!-- SPECTRUM -->
+    <div class="room" id="room-spectrum" hidden>
+      <div class="swatch" id="swatch" role="img" aria-label="The current color"><span id="swatch-hex">#000000</span><span id="swatch-rgb"></span></div>
+      <div class="ribbon" id="ribbon" aria-hidden="true"></div>
+      <div class="controls">
+        <button type="button" id="spec-play" aria-pressed="false">Start</button>
+        <button type="button" id="spec-new">New order</button>
+        <label for="spec-rate">Pace</label>
+        <select id="spec-rate">
+          <option value="1" selected>1 color a second</option>
+          <option value="2">2 colors a second</option>
+          <option value="3">3 colors a second</option>
+        </select>
+      </div>
+      <table class="data" style="margin-top:10px">
+        <tbody>
+          <tr><th>Color</th><td id="spec-step"></td></tr>
+          <tr><th>Time to show them all</th><td id="spec-eta"></td></tr>
+        </tbody>
+      </table>
+      <p class="small">All 16,777,216 web colors in an order shuffled for this visit. The strip shows the last 48. The pace stops at 3 colors a second so the page does not flash.</p>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="room prose" id="room-about" hidden>
+      <p>Pinacotheca of Babel is a re-creation of Jonathan Basile's <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> (2015), which carried Jorge Luis Borges's story &ldquo;The Library of Babel&rdquo; (1941) from books into pictures. Every picture that fits a format is on a shelf: every photograph ever taken at that size, every one never taken, and every page of text small enough to read. Almost all of it is noise.</p>
+
+      <h2>Formats</h2>
+      <p>The original format is 640 &times; 416 pixels in 4,096 colors. Sizes run down to 2 &times; 2 and colors down to black and white. Each combination is its own archive with its own shelf numbers. The smallest are small enough to see whole: 4 &times; 4 in black and white has 65,536 shelves, and the Catalogue shows every one of them.</p>
+
+      <h2>How a picture gets its shelf number</h2>
+      <p>A 640 &times; 416 picture is 266,240 pixels of 12 bits, a string of 3,194,880 bits. A shelf number is the same length. Each archive is a fixed, reversible scramble between the two: a Feistel network in which each half of the string is mixed with pseudo-random bits seeded from the other half. Change one digit of a shelf number and about half the picture changes. Run the scramble backwards and any picture gives up its shelf number exactly, which is what Search does. The scramble is this site's own, so a shelf number opens a different picture here than on the original.</p>
+
+      <h2>What the archive cannot do</h2>
+      <p>A shelf number is as long as the picture it names, up to 961,755 digits. Finding a picture here takes the same information as making it, so the archive gives back only what a visitor brings. Browsing at random will not turn up a recognizable picture: even the roughly 10<sup>120</sup> operations the observable universe could have performed since the Big Bang (Lloyd, <i>Physical Review Letters</i> 88, 2002) cover a vanishing fraction of the shelves.</p>
+
+      <table class="data">
+        <tbody>
+          <tr><th>Picture size</th><td>640 &times; 416 = 266,240 pixels</td></tr>
+          <tr><th>Colors</th><td>4,096 (16 levels each of red, green and blue)</td></tr>
+          <tr><th>Bits per picture</th><td>3,194,880</td></tr>
+          <tr><th>Shelves</th><td>4,096<sup>266,240</sup> &asymp; 5.16 &times; 10<sup>961,754</sup></td></tr>
+          <tr><th>Longest shelf number</th><td>961,755 digits</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Design</h2>
+      <p>The pages follow two references from the early web: Steve Krug's <i>Don't Make Me Think</i> (New Riders, 2000) for the site ID, tabs and page names, and Patrick J. Lynch and Sarah Horton's <a href="https://www.webstyleguide.com/wsg2/"><i>Web Style Guide</i>, 2nd edition</a> (Yale University Press, 2002) for the 760-pixel page, Verdana and Georgia, line length, and the header and footer. Every color on the page comes from the 216-color browser-safe palette, and each of them is also one of the archive's 4,096.</p>
+
+      <h2>Credits</h2>
+      <p>Original: <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> and <a href="https://libraryofbabel.info/">The Library of Babel</a> by Jonathan Basile, after Jorge Luis Borges, &ldquo;La biblioteca de Babel&rdquo; (1941). Pinacotheca of Babel is built by myceliation. The <a href="https://github.com/myceliation/babel">source code</a> is published under the <a href="https://viralpubliclicense.org/VPL.txt">Viral Public License</a>. The curve in Sort and Catalogue follows Jakub &#268;erven&yacute;'s generalized Hilbert curve, gilbert2d.</p>
+    </div>
+  </div>
+
+  <div id="footer">
+    <p>Original: <a href="https://babelia.libraryofbabel.info/">Babel Image Archives</a> by Jonathan Basile &middot; <a href="https://libraryofbabel.info/">The Library of Babel</a> &middot; after Jorge Luis Borges</p>
+    <p>Pinacotheca of Babel by myceliation &middot; <a href="https://github.com/myceliation/babel">Source code</a> under the <a href="https://viralpubliclicense.org/VPL.txt">Viral Public License</a> &middot; Last updated 3 October 2026</p>
+  </div>
+</div>
+
+<script>
+/*
+ * Pinacotheca of Babel — archive engine
+ *
+ * A format is a picture size and a color depth. Every picture in a format is a
+ * string of n bits (pixels × bits per pixel), and so is every call number.
+ * The archive for a format is a fixed, reversible scramble P between the two:
+ * picture = P(call number), call number = P⁻¹(picture). Nothing is stored.
+ *
+ * Large formats (n > 64 bits) use a four-round Feistel network over the two
+ * byte halves of the string: each round XORs one half with an sfc32 keystream
+ * seeded by a 128-bit digest of the other half. Small formats (n ≤ 64) use an
+ * eight-round Feistel network over two halves of at most 32 bits each.
+ * Feistel networks are invertible whatever the round function, so search is
+ * exact, and each format is salted with its own size and depth.
+ *
+ * KEY defines this archive. Changing it moves every picture to a different
+ * shelf, so it must never change after publication.
+ */
+(function (root) {
+  'use strict';
+
+  const KEY = 0x6d796365;                                   // "myce" — fixed forever
+
+  const DEPTHS = {
+    c12: { id: 'c12', bits: 12, levels: [16, 16, 16], shifts: [8, 4, 0], name: '4,096 colors' },
+    c8:  { id: 'c8',  bits: 8,  levels: [8, 8, 4],    shifts: [5, 2, 0], name: '256 colors' },
+    g4:  { id: 'g4',  bits: 4,  gray: 16, name: '16 grays' },
+    bw:  { id: 'bw',  bits: 1,  gray: 2,  name: 'Black and white' },
+  };
+  const SIZES = [[640, 416], [320, 208], [160, 104], [80, 52], [40, 26], [20, 13], [16, 16], [8, 8], [4, 4], [3, 3], [2, 2]];
+
+  // ---- hashing ----------------------------------------------------------------
+  function h32(x, s) {
+    x = Math.imul(x ^ s, 0x9e3779b1); x ^= x >>> 16;
+    x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13;
+    x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16;
+    return x >>> 0;
+  }
+
+  // 128-bit digest of b[off, off+len), salted.
+  function digest(b, off, len, salt) {
+    let h1 = 1779033703 ^ salt, h2 = 3144134277 ^ salt, h3 = 1013904242 ^ salt, h4 = 2773480762 ^ salt;
+    const end = off + len, end4 = off + (len - (len & 3));
+    let i = off;
+    const mix = k => {
+      h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+      h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+      h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+      h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+    };
+    for (; i < end4; i += 4) mix(b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24));
+    if (i < end) { let k = 0; for (let s = 0; i < end; i++, s += 8) k |= b[i] << s; mix(k ^ 0x5bd1e995); }
+    mix(len);
+    for (let r = 0; r < 3; r++) {
+      h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+      h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+      h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+      h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+      h1 ^= (h2 ^ h3 ^ h4); h2 ^= h1; h3 ^= h1; h4 ^= h1;
+    }
+    return [h1 >>> 0, h2 >>> 0, h3 >>> 0, h4 >>> 0];
+  }
+
+  // XOR an sfc32 keystream seeded by seed into b[off, off+len).
+  function xorStream(b, off, len, seed) {
+    let a = seed[0], c = seed[1], d = seed[2], e = seed[3] | 1;
+    const next = () => {
+      const t = (a + c | 0) + e | 0; e = e + 1 | 0;
+      a = c ^ (c >>> 9); c = d + (d << 3) | 0; d = (d << 21 | d >>> 11); d = d + t | 0;
+      return t;
+    };
+    for (let i = 0; i < 12; i++) next();
+    const end = off + len, end4 = off + (len - (len & 3));
+    let i = off;
+    for (; i < end4; i += 4) { const t = next(); b[i] ^= t; b[i + 1] ^= t >>> 8; b[i + 2] ^= t >>> 16; b[i + 3] ^= t >>> 24; }
+    if (i < end) { let t = next(); for (; i < end; i++, t >>>= 8) b[i] ^= t; }
+  }
+
+  // ---- formats ----------------------------------------------------------------
+  const cache = new Map();
+  function format(w, h, depthId) {
+    const id = w + 'x' + h + '-' + depthId;
+    if (cache.has(id)) return cache.get(id);
+    const F = makeFormat(w, h, DEPTHS[depthId]);
+    cache.set(id, F);
+    return F;
+  }
+  function parseFormatId(id) {
+    const m = /^(\d+)x(\d+)-(c12|c8|g4|bw)$/.exec(String(id || ''));
+    if (!m) return null;
+    const w = +m[1], h = +m[2];
+    if (!SIZES.some(s => s[0] === w && s[1] === h)) return null;
+    return format(w, h, m[3]);
+  }
+
+  function makeFormat(w, h, D) {
+    const P = w * h, bpp = D.bits, n = P * bpp, nb = Math.ceil(n / 8), pad = nb * 8 - n;
+    const topMask = 0xff >> pad, vcount = 1 << bpp, vmask = vcount - 1;
+    const small = n <= 64;
+    const salt0 = h32(h32(h32(KEY, w), h), bpp + 0x100);
+    const salts = [];
+    for (let r = 0; r < 8; r++) salts.push(h32(salt0, r + 1));
+
+    // palette
+    const rgb = new Uint8Array(vcount * 3), pal32 = new Uint32Array(vcount);
+    const luma = new Float32Array(vcount), hue = new Float32Array(vcount), sat = new Float32Array(vcount);
+    for (let v = 0; v < vcount; v++) {
+      let r, g, b;
+      if (D.gray) { r = g = b = Math.round(v * 255 / (D.gray - 1)); }
+      else {
+        const q = D.shifts.map((s, i) => (v >> s) & (D.levels[i] - 1));
+        [r, g, b] = q.map((x, i) => Math.round(x * 255 / (D.levels[i] - 1)));
+      }
+      rgb[v * 3] = r; rgb[v * 3 + 1] = g; rgb[v * 3 + 2] = b;
+      pal32[v] = (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
+      luma[v] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+      sat[v] = mx === 0 ? 0 : c / mx;
+      let hh = 0;
+      if (c > 0) {
+        if (mx === r) hh = ((g - b) / c) % 6; else if (mx === g) hh = (b - r) / c + 2; else hh = (r - g) / c + 4;
+        hh *= 60; if (hh < 0) hh += 360;
+      }
+      hue[v] = hh;
+    }
+
+    // ---- scramble: large ----
+    const k = nb >> 1;
+    function largeRound(b, r) {
+      const s = salts[r];
+      if (r % 2 === 0) { xorStream(b, 0, k, digest(b, k, nb - k, s)); b[0] &= topMask; }
+      else xorStream(b, k, nb - k, digest(b, 0, k, s));
+    }
+
+    // ---- scramble: small (halves as Numbers) ----
+    const aBits = n >>> 1, bBits = n - aBits;                      // L: aBits (high), R: bBits (low)
+    const mA = aBits >= 32 ? 0xffffffff : 2 ** aBits - 1, mB = bBits >= 32 ? 0xffffffff : 2 ** bBits - 1;
+    const pB = 2 ** bBits;
+    function halvesFwd(L, R) {
+      for (let r = 0; r < 8; r++) {
+        if (r % 2 === 0) L = (L ^ (h32(R, salts[r]) & mA)) >>> 0;
+        else R = (R ^ (h32(L, salts[r]) & mB)) >>> 0;
+      }
+      return [L, R];
+    }
+    function halvesInv(L, R) {
+      for (let r = 7; r >= 0; r--) {
+        if (r % 2 === 0) L = (L ^ (h32(R, salts[r]) & mA)) >>> 0;
+        else R = (R ^ (h32(L, salts[r]) & mB)) >>> 0;
+      }
+      return [L, R];
+    }
+    function bytesToBig(b) { let x = 0n; for (let i = 0; i < b.length; i++) x = (x << 8n) | BigInt(b[i]); return x; }
+    function bigToBytes(x) { const out = new Uint8Array(nb); for (let i = nb - 1; i >= 0; i--) { out[i] = Number(x & 255n); x >>= 8n; } return out; }
+    function smallApply(bytes, fn) {
+      const x = bytesToBig(bytes), bb = BigInt(bBits);
+      const [L, R] = fn(Number(x >> bb), Number(x & ((1n << bb) - 1n)));
+      return bigToBytes((BigInt(L) << bb) | BigInt(R));
+    }
+
+    const F = {
+      id: w + 'x' + h + '-' + D.id, w, h, P, bpp, n, nb, pad, topMask, vcount, vmask, depth: D, small,
+      rgb, pal32, luma, hue, sat,
+      digits: Math.floor(n * Math.LOG10E * Math.LN2) + 1,          // digits of the largest call number
+      log10Total: n * Math.LOG10E * Math.LN2,
+      total: n <= 53 ? 2 ** n : Infinity,
+      totalBig: n <= 4096 ? 1n << BigInt(n) : null,
+
+      forward(addr) {
+        if (small) return smallApply(addr, halvesFwd);
+        const b = new Uint8Array(addr);
+        for (let r = 0; r < 4; r++) largeRound(b, r);
+        return b;
+      },
+      inverse(img) {
+        if (small) return smallApply(img, halvesInv);
+        const b = new Uint8Array(img);
+        for (let r = 3; r >= 0; r--) largeRound(b, r);
+        return b;
+      },
+      // Number versions for n ≤ 32 (whole-archive views).
+      permNum(c) { const [L, R] = halvesFwd(Math.floor(c / pB), c % pB); return L * pB + R; },
+      invNum(v) { const [L, R] = halvesInv(Math.floor(v / pB), v % pB); return L * pB + R; },
+
+      unpack(bytes) {
+        const vals = new Uint16Array(P);
+        if (bpp === 12 && pad === 0 && (P & 1) === 0) {
+          for (let i = 0, p = 0; p < P; i += 3, p += 2) {
+            const b1 = bytes[i + 1];
+            vals[p] = (bytes[i] << 4) | (b1 >> 4); vals[p + 1] = ((b1 & 15) << 8) | bytes[i + 2];
+          }
+          return vals;
+        }
+        if (bpp === 8 && pad === 0) { vals.set(bytes); return vals; }
+        let acc = bytes[0] & topMask, accBits = 8 - pad, i = 1;
+        for (let p = 0; p < P; p++) {
+          while (accBits < bpp) { acc = (acc << 8) | bytes[i++]; accBits += 8; }
+          accBits -= bpp;
+          vals[p] = (acc >>> accBits) & vmask;
+          acc &= (1 << accBits) - 1;
+        }
+        return vals;
+      },
+      pack(vals) {
+        const out = new Uint8Array(nb);
+        let acc = 0, accBits = pad, o = 0;
+        for (let p = 0; p < P; p++) {
+          acc = (acc << bpp) | (vals[p] & vmask); accBits += bpp;
+          while (accBits >= 8) { accBits -= 8; out[o++] = (acc >>> accBits) & 255; }
+          acc &= (1 << accBits) - 1;
+        }
+        return out;
+      },
+      // Pixel values of picture number v (n ≤ 32).
+      unpackNum(v) {
+        const vals = new Uint16Array(P);
+        for (let p = P - 1; p >= 0; p--) { vals[p] = v % vcount; v = Math.floor(v / vcount); }
+        return vals;
+      },
+      packNum(vals) { let v = 0; for (let p = 0; p < P; p++) v = v * vcount + vals[p]; return v; },
+
+      toRGBA(vals, out) {
+        out = out || new Uint8ClampedArray(P * 4);
+        const o32 = new Uint32Array(out.buffer, out.byteOffset, P);
+        for (let p = 0; p < P; p++) o32[p] = pal32[vals[p]];
+        return out;
+      },
+
+      // RGBA at w × h -> pixel values, optional Floyd–Steinberg dithering.
+      quantize(rgba, dither) {
+        const vals = new Uint16Array(P);
+        const gray = !!D.gray, ch = gray ? 1 : 3;
+        const buf = new Float32Array(P * ch);
+        for (let p = 0, o = 0; p < P; p++, o += 4) {
+          if (gray) buf[p] = 0.2126 * rgba[o] + 0.7152 * rgba[o + 1] + 0.0722 * rgba[o + 2];
+          else { buf[p * 3] = rgba[o]; buf[p * 3 + 1] = rgba[o + 1]; buf[p * 3 + 2] = rgba[o + 2]; }
+        }
+        const lev = gray ? [D.gray] : D.levels;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const p = y * w + x;
+          let v = 0;
+          for (let c = 0; c < ch; c++) {
+            const L = lev[c] - 1, old = buf[p * ch + c];
+            const q = Math.max(0, Math.min(L, Math.round(old * L / 255)));
+            v = gray ? q : (v | (q << D.shifts[c]));
+            if (!dither) continue;
+            const err = old - q * 255 / L;
+            if (x + 1 < w) buf[(p + 1) * ch + c] += err * 7 / 16;
+            if (y + 1 < h) {
+              if (x > 0) buf[(p + w - 1) * ch + c] += err * 3 / 16;
+              buf[(p + w) * ch + c] += err * 5 / 16;
+              if (x + 1 < w) buf[(p + w + 1) * ch + c] += err / 16;
+            }
+          }
+          vals[p] = v;
+        }
+        return vals;
+      },
+
+      random() {
+        const out = new Uint8Array(nb);
+        const c = root.crypto || (typeof require === 'function' ? require('crypto').webcrypto : null);
+        for (let i = 0; i < nb; i += 65536) c.getRandomValues(out.subarray(i, Math.min(nb, i + 65536)));
+        out[0] &= topMask;
+        return out;
+      },
+      zero() { return new Uint8Array(nb); },
+    };
+    return F;
+  }
+
+  // ---- big integers as big-endian byte arrays (mod 2^n of the format) ------------
+  function add(F, a, delta) {                        // |delta| < 2^31, wraps around the archive
+    const out = new Uint8Array(a);
+    let carry = delta;
+    for (let i = out.length - 1; i >= 0 && carry !== 0; i--) {
+      const s = out[i] + carry;
+      out[i] = ((s % 256) + 256) % 256;
+      carry = Math.floor(s / 256);
+    }
+    if (out.length) out[0] &= F.topMask;
+    return out;
+  }
+  function divmod(a, d) {                            // d < 2^23
+    const q = new Uint8Array(a.length);
+    let r = 0;
+    for (let i = 0; i < a.length; i++) { const cur = r * 256 + a[i]; q[i] = Math.floor(cur / d); r = cur % d; }
+    return { q, r };
+  }
+  function mulAdd(F, a, m, c) {                       // a*m + c, m and c < 2^23
+    const out = new Uint8Array(a.length);
+    let carry = c;
+    for (let i = a.length - 1; i >= 0; i--) { const s = a[i] * m + carry; out[i] = s % 256; carry = Math.floor(s / 256); }
+    out[0] &= F.topMask;
+    return out;
+  }
+  function compare(a, b) { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+  function significantBytes(a) { let i = 0; while (i < a.length && a[i] === 0) i++; return a.length - i; }
+  function toNumber(a) { let x = 0; for (let i = 0; i < a.length; i++) x = x * 256 + a[i]; return x; }
+  function fromNumber(F, x) { const out = new Uint8Array(F.nb); for (let i = F.nb - 1; i >= 0; i--) { out[i] = x % 256; x = Math.floor(x / 256); } return out; }
+
+  const HEX = '0123456789abcdef';
+  function toShortHex(a) {
+    let i = 0; while (i < a.length - 1 && a[i] === 0) i++;
+    const parts = []; for (; i < a.length; i++) parts.push(HEX[a[i] >> 4] + HEX[a[i] & 15]);
+    return parts.join('').replace(/^0(?=.)/, '');
+  }
+  function fromHex(F, hex) {                          // throws RangeError past the last shelf
+    hex = String(hex).replace(/^0x/i, '').replace(/^0+(?=.)/, '');
+    if (!/^[0-9a-f]+$/i.test(hex)) throw new RangeError('Not a hex number.');
+    if (hex.length > F.nb * 2) throw new RangeError('Past the last shelf.');
+    const out = new Uint8Array(F.nb);
+    for (let i = hex.length, j = F.nb - 1; i > 0; i -= 2, j--) out[j] = parseInt(hex.slice(Math.max(0, i - 2), i), 16);
+    if (out[0] & ~F.topMask) throw new RangeError('Past the last shelf.');
+    return out;
+  }
+  function toDecimal(a, maxBytes) {
+    if (significantBytes(a) > (maxBytes || 2048)) return null;
+    if (significantBytes(a) <= 6) return String(toNumber(a));
+    return BigInt('0x' + toShortHex(a)).toString(10);
+  }
+
+  // ---- paths: orders in which to lay a sequence over the picture ------------------
+  function pathRows(w, h) { const p = new Uint32Array(w * h); for (let i = 0; i < p.length; i++) p[i] = i; return p; }
+  function pathColumns(w, h) { const p = new Uint32Array(w * h); let i = 0; for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) p[i++] = y * w + x; return p; }
+  function pathSpiral(w, h) {                          // starts at the center, winds outward
+    const p = new Uint32Array(w * h);
+    let i = 0, top = 0, left = 0, bottom = h - 1, right = w - 1;
+    while (top <= bottom && left <= right) {
+      for (let x = left; x <= right; x++) p[i++] = top * w + x;
+      for (let y = top + 1; y <= bottom; y++) p[i++] = y * w + right;
+      if (top < bottom) for (let x = right - 1; x >= left; x--) p[i++] = bottom * w + x;
+      if (left < right) for (let y = bottom - 1; y > top; y--) p[i++] = y * w + left;
+      top++; left++; bottom--; right--;
+    }
+    return p.reverse();
+  }
+  // Generalized Hilbert curve for any rectangle (after Jakub Červený's gilbert2d).
+  function pathCurve(w, h) {
+    const p = new Uint32Array(w * h);
+    let i = 0;
+    const sgn = v => (v > 0) - (v < 0);
+    function gen(x, y, ax, ay, bx, by) {
+      const W = Math.abs(ax + ay), H = Math.abs(bx + by);
+      const dax = sgn(ax), day = sgn(ay), dbx = sgn(bx), dby = sgn(by);
+      if (H === 1) { for (let j = 0; j < W; j++) { p[i++] = y * w + x; x += dax; y += day; } return; }
+      if (W === 1) { for (let j = 0; j < H; j++) { p[i++] = y * w + x; x += dbx; y += dby; } return; }
+      let ax2 = Math.floor(ax / 2), ay2 = Math.floor(ay / 2), bx2 = Math.floor(bx / 2), by2 = Math.floor(by / 2);
+      const W2 = Math.abs(ax2 + ay2), H2 = Math.abs(bx2 + by2);
+      if (2 * W > 3 * H) {
+        if ((W2 % 2) && W > 2) { ax2 += dax; ay2 += day; }
+        gen(x, y, ax2, ay2, bx, by);
+        gen(x + ax2, y + ay2, ax - ax2, ay - ay2, bx, by);
+      } else {
+        if ((H2 % 2) && H > 2) { bx2 += dbx; by2 += dby; }
+        gen(x, y, bx2, by2, ax2, ay2);
+        gen(x + bx2, y + by2, ax, ay, bx - bx2, by - by2);
+        gen(x + (ax - dax) + (bx2 - dbx), y + (ay - day) + (by2 - dby), -bx2, -by2, -(ax - ax2), -(ay - ay2));
+      }
+    }
+    if (w >= h) gen(0, 0, w, 0, 0, h); else gen(0, 0, 0, w, h, 0);
+    return p;
+  }
+  const PATHS = { rows: pathRows, columns: pathColumns, spiral: pathSpiral, curve: pathCurve };
+
+  // ---- sorting ------------------------------------------------------------------
+  // Rank of each pixel value under a sort key (ties broken by value).
+  function ranks(F, key) {
+    const idx = Array.from({ length: F.vcount }, (_, v) => v);
+    const k = v => key === 'lightness' ? F.luma[v]
+      : key === 'hue' ? (F.sat[v] < 0.12 ? 1000 + F.luma[v] : F.hue[v] * 2 + F.luma[v] / 255)
+      : v;
+    idx.sort((a, b) => (k(a) - k(b)) || (a - b));
+    const rank = new Uint16Array(F.vcount), inv = new Uint16Array(F.vcount);
+    idx.forEach((v, r) => { rank[v] = r; inv[r] = v; });
+    return { rank, inv };
+  }
+  // One bottom-up merge pass: runs of `width` become runs of 2·width, inside segments of segLen.
+  function mergePass(src, dst, width, segLen) {
+    const N = src.length;
+    for (let s = 0; s < N; s += segLen) {
+      const end = Math.min(s + segLen, N);
+      for (let lo = s; lo < end; lo += 2 * width) {
+        const mid = Math.min(lo + width, end), hi = Math.min(lo + 2 * width, end);
+        let i = lo, j = mid, o = lo;
+        while (i < mid && j < hi) dst[o++] = src[i] <= src[j] ? src[i++] : src[j++];
+        while (i < mid) dst[o++] = src[i++];
+        while (j < hi) dst[o++] = src[j++];
+      }
+    }
+  }
+
+  // ---- catalogue measures ----------------------------------------------------------
+  function measure(F, vals) {
+    const { w, h, P, luma, hue, sat } = F;
+    let L = 0, hx = 0, hy = 0, same = 0, pairs = 0, diff = 0;
+    for (let p = 0; p < P; p++) {
+      const v = vals[p];
+      L += luma[v];
+      const a = hue[v] * Math.PI / 180, s = sat[v];
+      hx += Math.cos(a) * s; hy += Math.sin(a) * s;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = y * w + x, v = vals[p];
+      if (x < (w >> 1)) { pairs++; if (v === vals[y * w + (w - 1 - x)]) same++; }
+      if (x + 1 < w && v !== vals[p + 1]) diff++;
+      if (y + 1 < h && v !== vals[p + w]) diff++;
+    }
+    const edges = (w - 1) * h + (h - 1) * w;
+    let hueAngle = Math.atan2(hy, hx) * 180 / Math.PI; if (hueAngle < 0) hueAngle += 360;
+    const chroma = Math.hypot(hx, hy) / P;
+    return {
+      lightness: L / P / 255,
+      hue: chroma < 0.02 ? 400 + L / P / 255 : hueAngle,
+      symmetry: pairs ? same / pairs : 1,
+      busyness: edges ? diff / edges : 0,
+    };
+  }
+
+  const api = {
+    KEY, DEPTHS, SIZES, format, parseFormatId,
+    add, divmod, mulAdd, compare, significantBytes, toNumber, fromNumber,
+    toShortHex, fromHex, toDecimal,
+    PATHS, ranks, mergePass, measure,
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Babel = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const B = window.Babel;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const later = fn => setTimeout(fn, 0);
+
+  // ---- big-number conversions off the main thread -----------------------------
+  const conv = (op, s) => op === 'hex2dec' ? BigInt('0x' + s).toString(10) : BigInt(s).toString(16);
+  let worker = null, reqId = 0;
+  const pending = new Map();
+  try {
+    const src = 'self.onmessage=e=>{const{id,op,s}=e.data;try{const out=op==="hex2dec"?BigInt("0x"+s).toString(10):BigInt(s).toString(16);self.postMessage({id,out})}catch(err){self.postMessage({id,error:String(err&&err.message||err)})}}';
+    worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    worker.onmessage = e => {
+      const p = pending.get(e.data.id); if (!p) return;
+      pending.delete(e.data.id);
+      e.data.error ? p.reject(new Error(e.data.error)) : p.resolve(e.data.out);
+    };
+    worker.onerror = () => {
+      worker = null;
+      for (const [id, p] of pending) { pending.delete(id); later(() => { try { p.resolve(conv(p.op, p.s)); } catch (err) { p.reject(err); } }); }
+    };
+  } catch (e) { worker = null; }
+  function bigConvert(op, s) {
+    return new Promise((resolve, reject) => {
+      if (worker) { const id = ++reqId; pending.set(id, { resolve, reject, op, s }); worker.postMessage({ id, op, s }); }
+      else setTimeout(() => { try { resolve(conv(op, s)); } catch (err) { reject(err); } }, 20);
+    });
+  }
+  async function toDec(addr) {
+    const d = B.toDecimal(addr, 2048);
+    if (d != null) return d;
+    return bigConvert('hex2dec', B.toShortHex(addr));
+  }
+  function shortDigits(d, keep) {
+    keep = keep || 24;
+    if (d.length <= keep * 2 + 6) return d;
+    return d.slice(0, keep) + '…' + d.slice(-keep) + ' (' + fmt(d.length) + ' digits)';
+  }
+  function sciHTML(log10) {
+    const e = Math.floor(log10), m = Math.pow(10, log10 - e);
+    let ms = m.toFixed(2), ee = e;
+    if (ms === '10.00') { ms = '1.00'; ee++; }
+    return ms + ' &times; 10<sup>' + fmt(ee) + '</sup>';
+  }
+  function totalHTML(F) { return F.n <= 53 ? fmt(F.total) : sciHTML(F.log10Total); }
+
+  function download(name, blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function flash(text) { const el = $('#flash'); el.textContent = text || ''; el.hidden = !text; }
+  function note(btn, text) { const was = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = was; }, 1400); }
+
+  function drawVals(canvas, F, vals) {
+    if (canvas.width !== F.w || canvas.height !== F.h) { canvas.width = F.w; canvas.height = F.h; }
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(F.w, F.h);
+    F.toRGBA(vals, img.data);
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // A small RGBA thumbnail (tw × th) of a picture, fitted inside and centered.
+  // Point-sampled, so a noisy picture still looks like noise rather than averaging to gray.
+  function thumbnail(F, vals, tw, th) {
+    const out = new Uint8ClampedArray(tw * th * 4);
+    const s = Math.min(tw / F.w, th / F.h);
+    const dw = Math.max(1, Math.round(F.w * s)), dh = Math.max(1, Math.round(F.h * s));
+    const ox = Math.floor((tw - dw) / 2), oy = Math.floor((th - dh) / 2);
+    const rgb = F.rgb;
+    for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
+      const sx = Math.min(F.w - 1, Math.floor((x + 0.5) * F.w / dw)), sy = Math.min(F.h - 1, Math.floor((y + 0.5) * F.h / dh));
+      const v = vals[sy * F.w + sx] * 3, o = ((oy + y) * tw + ox + x) * 4;
+      out[o] = rgb[v]; out[o + 1] = rgb[v + 1]; out[o + 2] = rgb[v + 2]; out[o + 3] = 255;
+    }
+    return out;
+  }
+
+  // ---- shelf-number boxes ---------------------------------------------------------
+  function numberBox(root, stem) {
+    const count = $('.count', root), pre = $('.digits', root), title = $('.title', root);
+    const copy = $('[data-act="copy"]', root), save = $('[data-act="save"]', root), full = $('[data-act="full"]', root);
+    let token = 0, dec = null;
+    if (save) save.hidden = framed;
+    full.addEventListener('change', () => pre.classList.toggle('full', full.checked));
+    copy.addEventListener('click', () => {
+      if (!dec) return;
+      const fallback = () => {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        note(copy, 'Selected: press Ctrl+C');
+      };
+      try { navigator.clipboard.writeText(dec).then(() => note(copy, 'Copied'), fallback); } catch (e) { fallback(); }
+    });
+    if (save) save.addEventListener('click', () => { if (dec) download(stem + '-shelf-number.txt', new Blob([dec], { type: 'text/plain' })); });
+    return {
+      async set(addr) {
+        const my = ++token; dec = null;
+        count.textContent = '';
+        if (B.significantBytes(addr) > 2048) pre.textContent = 'Writing out the digits…';
+        let d = null;
+        try { d = await toDec(addr); } catch (e) { d = null; }
+        if (my !== token) return null;
+        if (d == null) { pre.textContent = 'This browser could not write the number out in digits.'; return null; }
+        dec = d;
+        pre.textContent = d;
+        pre.scrollTop = 0;
+        count.textContent = fmt(d.length) + (d.length === 1 ? ' digit' : ' digits');
+        return d;
+      },
+      clear(text) { token++; dec = null; pre.textContent = text || ''; count.textContent = ''; },
+      title(text) { if (title) title.textContent = text; },
+      get value() { return dec; },
+    };
+  }
+
+  async function parseShelf(F, text) {
+    const t = String(text).trim().replace(/[\s,_]/g, '');
+    const last = F.n <= 53 ? fmt(F.total - 1) : 'a number ' + fmt(F.digits) + ' digits long';
+    const tooBig = () => new Error('That shelf is past the end of this archive. Shelf numbers here run from 0 to ' + last + '.');
+    if (!t) throw new Error('Type a shelf number, for example 42.');
+    let hex;
+    if (/^0x[0-9a-f]+$/i.test(t)) hex = t.slice(2);
+    else if (/^\d+$/.test(t)) {
+      const s = t.replace(/^0+(?=.)/, '');
+      if (s.length > F.digits) throw tooBig();
+      hex = s.length < 20000 ? BigInt(s).toString(16) : await bigConvert('dec2hex', s);
+    } else throw new Error('A shelf number is written in digits, or in hex starting with 0x.');
+    try { return B.fromHex(F, hex); } catch (e) { throw tooBig(); }
+  }
+
+  // ---- format ---------------------------------------------------------------------
+  let F = B.format(640, 416, 'c12');
+  const sizeSel = $('#fmt-size'), depthSel = $('#fmt-depth');
+  B.SIZES.forEach(([w, h]) => sizeSel.add(new Option(w + ' × ' + h + (w === 640 ? ' (original)' : ''), w + 'x' + h)));
+  Object.values(B.DEPTHS).forEach(d => depthSel.add(new Option(d.name, d.id)));
+  const paths = new Map();
+  function pathFor(Fm, name) {
+    const key = Fm.w + 'x' + Fm.h + name;
+    if (!paths.has(key)) paths.set(key, B.PATHS[name](Fm.w, Fm.h));
+    return paths.get(key);
+  }
+
+  function setFormat(nf, addr) {
+    const changed = nf !== F;
+    F = nf;
+    sizeSel.value = F.w + 'x' + F.h; depthSel.value = F.depth.id;
+    $('#fmt-total').innerHTML = totalHTML(F);
+    $('#shelf-no').placeholder = F.n <= 53 ? '0 to ' + fmt(F.total - 1) : 'for example 42';
+    if (!changed && !addr) return;
+    arch.sel = 0;
+    archShow(addr || F.random());
+    procReset();
+    stacks.stale = true; cat.stale = true; sorter.stale = true;
+    if (srch.source) runSearch();
+    enterRoom(room);
+  }
+  function formatFromSelects() {
+    const [w, h] = sizeSel.value.split('x').map(Number);
+    setFormat(B.format(w, h, depthSel.value));
+  }
+  sizeSel.addEventListener('change', formatFromSelects);
+  depthSel.addEventListener('change', formatFromSelects);
+
+  // ---- rooms ----------------------------------------------------------------------
+  const ROOMS = ['archive', 'search', 'sort', 'catalogue', 'stacks', 'procession', 'spectrum', 'about'];
+  const NAMES = { archive: 'Archive', search: 'Search', sort: 'Sort', catalogue: 'Catalogue', stacks: 'Stacks', procession: 'Procession', spectrum: 'Spectrum', about: 'About' };
+  let room = null;
+  function showRoom() {
+    const want = location.hash.slice(1);
+    const id = ROOMS.includes(want) ? want : 'archive';
+    if (id === room) return;
+    if (room === 'procession') procPlay(false);
+    if (room === 'spectrum') specPlay(false);
+    if (room === 'sort') sortStop();
+    room = id;
+    for (const r of ROOMS) $('#room-' + r).hidden = r !== id;
+    $$('#tabs a').forEach(a => { if (a.dataset.room === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $('#page-name').textContent = NAMES[id];
+    $('#format').hidden = id === 'spectrum' || id === 'about';
+    flash('');
+    enterRoom(id);
+  }
+  function enterRoom(id) {
+    if (id === 'sort' && sorter.stale) sortFromArchive();
+    if (id === 'catalogue' && cat.stale) catBuild();
+    if (id === 'stacks' && stacks.stale) stacksFrom(archSelected());
+  }
+
+  // ---- archive --------------------------------------------------------------------
+  const arch = { addr: null, count: 1, sel: 0, tiles: [], built: '', token: 0 };
+  const archStage = $('#arch-stage');
+  const archBox = numberBox($('#arch-box'), 'shelf');
+  const archAddrAt = i => i === 0 ? arch.addr : B.add(F, arch.addr, i);
+  const archSelected = () => archAddrAt(arch.sel);
+
+  function buildTiles() {
+    archStage.textContent = '';
+    const cols = Math.sqrt(arch.count);
+    archStage.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    archStage.style.gridTemplateRows = 'repeat(' + cols + ', minmax(0, 1fr))';
+    archStage.classList.toggle('multi', arch.count > 1);
+    arch.tiles = [];
+    for (let i = 0; i < arch.count; i++) {
+      const cv = document.createElement('canvas');
+      cv.width = F.w; cv.height = F.h;
+      cv.setAttribute('aria-label', arch.count > 1 ? 'Shelf ' + (i + 1) + ' of ' + arch.count + ' on view' : 'The picture on this shelf');
+      cv.addEventListener('click', () => { if (arch.count > 1) { arch.sel = i; archSelect(); } });
+      cv.addEventListener('dblclick', () => { if (arch.count > 1) { const a = archAddrAt(i); arch.count = 1; $('#onview').value = '1'; arch.sel = 0; archShow(a); } });
+      archStage.appendChild(cv);
+      arch.tiles.push(cv);
+    }
+    arch.built = F.id + '/' + arch.count;
+    $('#arch-multi').hidden = arch.count === 1;
+  }
+  function archShow(addr) {
+    arch.addr = addr;
+    const my = ++arch.token;
+    if (arch.built !== F.id + '/' + arch.count) buildTiles();
+    let i = 0;
+    const step = () => {
+      if (my !== arch.token) return;
+      const t0 = performance.now();
+      while (i < arch.count && (i === 0 || performance.now() - t0 < 24)) {
+        drawVals(arch.tiles[i], F, F.unpack(F.forward(archAddrAt(i)))); i++;
+      }
+      if (i < arch.count) later(step);
+    };
+    step();
+    archSelect();
+  }
+  function archSelect() {
+    arch.tiles.forEach((t, i) => t.classList.toggle('selected', arch.count > 1 && i === arch.sel));
+    archBox.title(arch.count > 1 ? 'Shelf number of the selected shelf' : 'Shelf number');
+    archBox.set(archSelected()).then(updateURL);
+    stacks.stale = true;
+    if (room === 'sort' || sorter.fromArchive) sorter.stale = true;
+  }
+  function updateURL(d) {
+    if (framed || d == null) return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('f', F.id);
+      if (d.length <= 2000) u.searchParams.set('n', d); else u.searchParams.delete('n');
+      history.replaceState(null, '', u);
+    } catch (e) { /* sharing by link is optional */ }
+  }
+  function step(delta) { arch.sel = 0; archShow(B.add(F, arch.addr, delta * arch.count)); }
+  $('#prev').addEventListener('click', () => step(-1));
+  $('#next').addEventListener('click', () => step(1));
+  $('#random').addEventListener('click', () => { arch.sel = 0; archShow(F.random()); });
+  $('#onview').addEventListener('change', e => { arch.count = +e.target.value; arch.sel = 0; archShow(arch.addr); });
+  $('#arch-sort').addEventListener('click', () => { sorter.stale = true; });
+  const savePng = $('#save-png');
+  savePng.hidden = framed;
+  savePng.addEventListener('click', e => {
+    e.preventDefault();
+    const src = arch.tiles[arch.sel];
+    const k = Math.max(1, Math.floor(640 / F.w));
+    const cv = document.createElement('canvas'); cv.width = F.w * k; cv.height = F.h * k;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(src, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => b && download('shelf-' + F.id + '.png', b), 'image/png');
+  });
+  document.addEventListener('keydown', e => {
+    if (room !== 'archive' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'r' || e.key === 'R') { arch.sel = 0; archShow(F.random()); }
+  });
+  $('#shelf-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      const a = await parseShelf(F, $('#shelf-no').value);
+      if (location.hash !== '#archive') location.hash = 'archive';
+      flash(''); arch.sel = 0; archShow(a);
+    } catch (err) { flash(err.message); }
+  });
+  $('#load-shelf').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { const a = await parseShelf(F, await f.text()); flash(''); arch.sel = 0; archShow(a); }
+    catch (err) { flash(err.message); }
+    e.target.value = '';
+  });
+
+  // ---- search ---------------------------------------------------------------------
+  const srch = { source: null, name: '', vals: null, addr: null, F: null };
+  const searchBox = numberBox($('#search-box'), 'found');
+  function runSearch() {
+    if (!srch.source) return;
+    const off = document.createElement('canvas'); off.width = F.w; off.height = F.h;
+    const c = off.getContext('2d', { willReadFrequently: true });
+    const src = srch.source, iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+    const fill = $('#fit-fill').checked;
+    const s = fill ? Math.max(F.w / iw, F.h / ih) : Math.min(F.w / iw, F.h / ih);
+    c.fillStyle = '#000'; c.fillRect(0, 0, F.w, F.h);
+    c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(src, (F.w - iw * s) / 2, (F.h - ih * s) / 2, iw * s, ih * s);
+    srch.vals = F.quantize(c.getImageData(0, 0, F.w, F.h).data, $('#dither').checked);
+    srch.F = F;
+    srch.addr = F.inverse(F.pack(srch.vals));
+    drawVals($('#search-canvas'), F, srch.vals);
+    $('#search-source').textContent = srch.name;
+    searchBox.set(srch.addr);
+  }
+  function loadFile(file) {
+    if (!file || !/^image\//.test(file.type)) { flash('That file is not a picture. Try a PNG, JPEG, GIF or WebP file.'); return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { srch.source = img; srch.name = 'Searched: ' + (file.name || 'pasted picture'); flash(''); runSearch(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    img.onerror = () => { flash('This browser could not open that picture. Try saving it as PNG or JPEG first.'); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+  const drop = $('#drop');
+  $('#search-file').addEventListener('change', e => { loadFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => loadFile(e.dataTransfer && e.dataTransfer.files[0]));
+  document.addEventListener('paste', e => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const it of items) if (it.kind === 'file' && /^image\//.test(it.type)) {
+      e.preventDefault();
+      if (room !== 'search') location.hash = 'search';
+      loadFile(it.getAsFile()); return;
+    }
+  });
+  $$('input[name="fit"], #dither').forEach(el => el.addEventListener('change', runSearch));
+  $('#open-shelf').addEventListener('click', () => {
+    if (!srch.addr) return;
+    arch.count = 1; $('#onview').value = '1'; arch.sel = 0; archShow(srch.addr); location.hash = 'archive';
+  });
+  $('#search-sort').addEventListener('click', () => {
+    if (!srch.vals) return;
+    sortSetSource(srch.vals, 'Sorting the searched picture.', false); location.hash = 'sort';
+  });
+  function samplePicture() {
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 416;
+    const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, 0, 416);
+    g.addColorStop(0, '#336699'); g.addColorStop(1, '#99ccff');
+    c.fillStyle = g; c.fillRect(0, 0, 640, 416);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 6;
+    c.beginPath();
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i, x = 320 + 170 * Math.cos(a), y = 208 + 170 * Math.sin(a); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.closePath(); c.stroke();
+    c.fillStyle = '#ff9900'; c.beginPath(); c.arc(320, 208, 16, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.textAlign = 'center';
+    c.font = 'bold 34px Georgia, Gelasio, serif'; c.fillText('I was already here.', 320, 120);
+    c.font = 'bold 14px Verdana, "DejaVu Sans", sans-serif'; c.fillText('A PICTURE FROM THE PINACOTHECA OF BABEL', 320, 330);
+    return cv;
+  }
+
+  // ---- sort -----------------------------------------------------------------------
+  const sorter = { stale: true, fromArchive: true, vals: null, F: null, timer: null, seq: null, tmp: null, width: 1, seg: 0, passes: 0, pass: 0, path: null, inv: null, out: null, done: false, addr: null };
+  const sortBox = numberBox($('#sort-box'), 'sorted');
+  function sortFromArchive() {
+    const a = archSelected();
+    sortSetSource(F.unpack(F.forward(a)), 'Sorting the selected shelf of the archive.', true);
+  }
+  function sortSetSource(vals, label, fromArchive) {
+    sortStop();
+    sorter.vals = vals; sorter.F = F; sorter.fromArchive = fromArchive; sorter.stale = false;
+    $('#sort-source').textContent = label;
+    sortReset();
+  }
+  function sortReset() {
+    sortStop();
+    const Fm = sorter.F, key = $('#sort-key').value, layout = $('#sort-path').value, lines = $('#sort-lines').checked;
+    const { rank, inv } = B.ranks(Fm, key);
+    sorter.inv = inv;
+    sorter.path = pathFor(Fm, layout);
+    sorter.seg = lines ? (layout === 'columns' ? Fm.h : Fm.w) : Fm.P;
+    sorter.seq = new Uint16Array(Fm.P); sorter.tmp = new Uint16Array(Fm.P);
+    for (let i = 0; i < Fm.P; i++) sorter.seq[i] = rank[sorter.vals[sorter.path[i]]];
+    sorter.width = 1; sorter.pass = 0; sorter.done = false; sorter.addr = null;
+    sorter.passes = sorter.seg > 1 ? Math.ceil(Math.log2(sorter.seg)) : 0;
+    sortRender();
+    $('#sort-status').textContent = 'Unsorted. ' + sorter.passes + ' passes to go.';
+    sortBox.clear('Sort the picture to find the shelf it lands on.');
+    $('#sort-open').disabled = true;
+  }
+  function sortRender() {
+    const Fm = sorter.F, out = new Uint16Array(Fm.P), p = sorter.path, s = sorter.seq, inv = sorter.inv;
+    for (let i = 0; i < Fm.P; i++) out[p[i]] = inv[s[i]];
+    sorter.out = out;
+    drawVals($('#sort-canvas'), Fm, out);
+  }
+  function sortPass() {
+    B.mergePass(sorter.seq, sorter.tmp, sorter.width, sorter.seg);
+    [sorter.seq, sorter.tmp] = [sorter.tmp, sorter.seq];
+    sorter.width *= 2; sorter.pass++;
+  }
+  function sortTick() {
+    if (sorter.width >= sorter.seg) return sortFinish();
+    sortPass(); sortRender();
+    $('#sort-status').textContent = 'Pass ' + sorter.pass + ' of ' + sorter.passes + ': sorted runs of ' + fmt(Math.min(sorter.width, sorter.seg)) + ' pixels.';
+    if (sorter.width >= sorter.seg) sortFinish();
+  }
+  function sortFinish() {
+    sortStop();
+    sorter.done = true;
+    $('#sort-status').textContent = 'Sorted in ' + sorter.pass + (sorter.pass === 1 ? ' pass.' : ' passes.');
+    sorter.addr = sorter.F.inverse(sorter.F.pack(sorter.out));
+    sortBox.set(sorter.addr);
+    $('#sort-open').disabled = false;
+  }
+  function sortStop() { clearInterval(sorter.timer); sorter.timer = null; $('#sort-go').textContent = 'Sort'; }
+  $('#sort-go').addEventListener('click', () => {
+    if (sorter.timer) { sortStop(); return; }
+    if (sorter.done) sortReset();
+    if (reduceMotion) { while (sorter.width < sorter.seg) sortPass(); sortRender(); sortFinish(); return; }
+    sorter.timer = setInterval(sortTick, 240);
+    $('#sort-go').textContent = 'Pause';
+  });
+  $('#sort-now').addEventListener('click', () => {
+    sortStop(); if (sorter.done) sortReset();
+    while (sorter.width < sorter.seg) sortPass();
+    sortRender(); sortFinish();
+  });
+  $('#sort-reset').addEventListener('click', sortReset);
+  ['#sort-key', '#sort-path', '#sort-lines'].forEach(s => $(s).addEventListener('change', sortReset));
+  $('#sort-open').addEventListener('click', () => {
+    if (!sorter.addr) return;
+    if (sorter.F !== F) setFormat(sorter.F, sorter.addr); else { arch.count = 1; $('#onview').value = '1'; arch.sel = 0; archShow(sorter.addr); }
+    location.hash = 'archive';
+  });
+
+  // ---- catalogue --------------------------------------------------------------------
+  const cat = { stale: true, token: 0, F: null, whole: false, N: 0, items: null, order: null, cells: null, cols: 0, rows: 0, tw: 0, th: 0, gap: 0, scale: 1, pinned: -1, shown: -1 };
+  const catCanvas = $('#cat-canvas');
+  function catBuild() {
+    cat.stale = false;
+    const my = ++cat.token, Fm = F;
+    cat.F = Fm; cat.whole = Fm.n <= 16; cat.pinned = -1;
+    $('#cat-resample').hidden = cat.whole;
+    const status = $('#cat-status');
+    if (cat.whole) {
+      const N = Fm.total;
+      const call = new Float64Array(N), light = new Float32Array(N), hue = new Float32Array(N), sym = new Float32Array(N), busy = new Float32Array(N);
+      for (let v = 0; v < N; v++) {
+        call[v] = Fm.invNum(v);
+        const m = B.measure(Fm, Fm.unpackNum(v));
+        light[v] = m.lightness; hue[v] = m.hue; sym[v] = m.symmetry; busy[v] = m.busyness;
+      }
+      cat.N = N;
+      cat.items = { call, light, hue, sym, busy };
+      catLayout(); catRender();
+      return;
+    }
+    const K = Fm.P <= 1024 ? 1024 : Fm.P <= 16640 ? 256 : 64;
+    const tw = Math.min(64, Fm.w), th = Math.max(1, Math.round(tw * Fm.h / Fm.w));
+    const items = { addr: [], img: [], thumb: [], light: new Float32Array(K), hue: new Float32Array(K), sym: new Float32Array(K), busy: new Float32Array(K), tw, th };
+    let i = 0;
+    const chunk = () => {
+      if (my !== cat.token) return;
+      const t0 = performance.now();
+      while (i < K && performance.now() - t0 < 30) {
+        const a = Fm.random(), img = Fm.forward(a), vals = Fm.unpack(img), m = B.measure(Fm, vals);
+        items.addr.push(a); items.img.push(img); items.thumb.push(thumbnail(Fm, vals, tw, th));
+        items.light[i] = m.lightness; items.hue[i] = m.hue; items.sym[i] = m.symmetry; items.busy[i] = m.busyness;
+        i++;
+      }
+      status.textContent = 'Drawing a random sample: ' + fmt(i) + ' of ' + fmt(K) + ' shelves…';
+      if (i < K) { later(chunk); return; }
+      cat.N = K; cat.items = items;
+      catLayout(); catRender();
+    };
+    chunk();
+  }
+  function catLayout() {
+    const Fm = cat.F, N = cat.N;
+    let tw, th, gap;
+    if (cat.whole) {
+      const cols0 = Math.max(1, Math.round(Math.sqrt(N * (640 / 416) * Fm.h / Fm.w)));
+      const s = Math.max(1, Math.floor(1024 / (cols0 * Fm.w)));
+      tw = Fm.w * s; th = Fm.h * s; gap = N <= 4096 ? Math.max(1, Math.round(tw / 8)) : 0; cat.scale = s;
+    } else { tw = cat.items.tw; th = cat.items.th; gap = 2; cat.scale = 1; }
+    const cols = Math.max(1, Math.round(Math.sqrt(N * (640 / 416) * th / tw)));
+    const rows = Math.ceil(N / cols);
+    Object.assign(cat, { tw, th, gap, cols, rows });
+    catCanvas.width = cols * (tw + gap) + gap; catCanvas.height = rows * (th + gap) + gap;
+  }
+  function catKeyArray(key) {
+    const it = cat.items;
+    return key === 'lightness' ? it.light : key === 'hue' ? it.hue : key === 'symmetry' ? it.sym : key === 'busyness' ? it.busy : null;
+  }
+  function catSortOrder() {
+    const key = $('#cat-key').value, N = cat.N, it = cat.items;
+    const idx = Array.from({ length: N }, (_, i) => i);
+    const byCall = cat.whole ? (a, b) => it.call[a] - it.call[b] : (a, b) => B.compare(it.addr[a], it.addr[b]);
+    if (key === 'call') idx.sort(byCall);
+    else if (key === 'picture') { if (!cat.whole) idx.sort((a, b) => B.compare(it.img[a], it.img[b])); }
+    else { const k = catKeyArray(key); idx.sort((a, b) => (k[a] - k[b]) || byCall(a, b)); }
+    return idx;
+  }
+  function catRender() {
+    const Fm = cat.F, N = cat.N, it = cat.items;
+    const order = catSortOrder();
+    const cellPath = $('#cat-path').value === 'curve' ? B.PATHS.curve(cat.cols, cat.rows) : B.PATHS.rows(cat.cols, cat.rows);
+    const cells = new Int32Array(cat.cols * cat.rows).fill(-1);
+    for (let i = 0; i < N; i++) cells[cellPath[i]] = order[i];
+    cat.cells = cells;
+    const ctx = catCanvas.getContext('2d');
+    const img = ctx.createImageData(catCanvas.width, catCanvas.height);
+    const o32 = new Uint32Array(img.data.buffer);
+    o32.fill(0xff999999);
+    const W = catCanvas.width, { tw, th, gap, scale: s } = cat;
+    for (let c = 0; c < cells.length; c++) {
+      const item = cells[c]; if (item < 0) continue;
+      const x0 = gap + (c % cat.cols) * (tw + gap), y0 = gap + Math.floor(c / cat.cols) * (th + gap);
+      if (cat.whole) {
+        const vals = Fm.unpackNum(item);
+        for (let y = 0; y < th; y++) { const row = (y0 + y) * W + x0, sy = Math.floor(y / s) * Fm.w; for (let x = 0; x < tw; x++) o32[row + x] = Fm.pal32[vals[sy + Math.floor(x / s)]]; }
+      } else {
+        const t = new Uint32Array(it.thumb[item].buffer);
+        for (let y = 0; y < th; y++) o32.set(t.subarray(y * tw, y * tw + tw), (y0 + y) * W + x0);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const key = $('#cat-key');
+    const keyName = key.options[key.selectedIndex].text.toLowerCase();
+    $('#cat-status').innerHTML = (cat.whole
+      ? 'The whole archive: ' + fmt(N) + ' shelves, ordered by ' + keyName + '.'
+      : 'A random sample of ' + fmt(N) + ' shelves out of ' + totalHTML(Fm) + ', ordered by ' + keyName + '.')
+      + ' Point at a picture to inspect it. Click to keep it.';
+    catInspect(cat.pinned >= 0 ? cat.pinned : order[0]);
+  }
+  let catDecToken = 0;
+  function catInspect(item) {
+    if (item == null || item < 0 || !cat.items) return;
+    cat.shown = item;
+    const Fm = cat.F, it = cat.items, zoom = $('#cat-zoom');
+    let vals;
+    if (cat.whole) vals = Fm.unpackNum(item); else vals = Fm.unpack(it.img[item]);
+    drawVals(zoom, Fm, vals);
+    zoom.style.aspectRatio = Fm.w + ' / ' + Fm.h;
+    const pct = x => (x * 100).toFixed(1) + '%';
+    $('#ci-light').textContent = pct(it.light[item]);
+    $('#ci-hue').textContent = it.hue[item] >= 400 ? 'none (gray)' : Math.round(it.hue[item]) + '°';
+    $('#ci-sym').textContent = pct(it.sym[item]);
+    $('#ci-busy').textContent = pct(it.busy[item]);
+    $('#cat-pin').textContent = cat.pinned === item ? 'kept' : '';
+    if (cat.whole) { $('#ci-call').textContent = fmt(it.call[item]); $('#ci-pic').textContent = fmt(item); return; }
+    const my = ++catDecToken;
+    $('#ci-call').textContent = '…'; $('#ci-pic').textContent = '…';
+    Promise.all([toDec(it.addr[item]), toDec(it.img[item])]).then(([c, p]) => {
+      if (my !== catDecToken) return;
+      $('#ci-call').textContent = shortDigits(c); $('#ci-pic').textContent = shortDigits(p);
+    }, () => {});
+  }
+  function catItemAt(e) {
+    if (!cat.cells) return -1;
+    const r = catCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * catCanvas.width / r.width, y = (e.clientY - r.top) * catCanvas.height / r.height;
+    const cx = Math.floor((x - cat.gap / 2) / (cat.tw + cat.gap)), cy = Math.floor((y - cat.gap / 2) / (cat.th + cat.gap));
+    if (cx < 0 || cy < 0 || cx >= cat.cols || cy >= cat.rows) return -1;
+    return cat.cells[cy * cat.cols + cx];
+  }
+  let catHoverPending = false, catHoverEvt = null;
+  catCanvas.addEventListener('mousemove', e => {
+    if (cat.pinned >= 0) return;
+    catHoverEvt = e;
+    if (catHoverPending) return;
+    catHoverPending = true;
+    requestAnimationFrame(() => { catHoverPending = false; const i = catItemAt(catHoverEvt); if (i >= 0 && i !== cat.shown) catInspect(i); });
+  });
+  catCanvas.addEventListener('click', e => {
+    const i = catItemAt(e); if (i < 0) return;
+    cat.pinned = cat.pinned === i ? -1 : i;
+    catInspect(i);
+  });
+  $('#cat-key').addEventListener('change', () => cat.items && catRender());
+  $('#cat-path').addEventListener('change', () => cat.items && catRender());
+  $('#cat-resample').addEventListener('click', catBuild);
+  $('#cat-open').addEventListener('click', () => {
+    const i = cat.shown; if (i < 0 || !cat.items) return;
+    const a = cat.whole ? B.fromNumber(cat.F, cat.items.call[i]) : cat.items.addr[i];
+    arch.count = 1; $('#onview').value = '1'; arch.sel = 0; archShow(a); location.hash = 'archive';
+  });
+
+  // ---- stacks -------------------------------------------------------------------------
+  const PER_HEX = 640, PER_WALL = 160, PER_SHELF = 32;
+  const stacks = { stale: true, F: null, q: null, wall: 0, sel: 0, maxQ: null, lastR: 0, token: 0 };
+  const wallCanvas = $('#wall');
+  const CELL_W = 22, CELL_H = 15, PLANK = 5;
+  function stacksFrom(addr) {
+    stacks.stale = false;
+    stacks.F = F;
+    const { q, r } = B.divmod(addr, PER_HEX);
+    stacks.q = q; stacks.wall = Math.floor(r / PER_WALL); stacks.sel = r % PER_WALL;
+    const max = new Uint8Array(F.nb).fill(255); max[0] &= F.topMask;
+    const m = B.divmod(max, PER_HEX); stacks.maxQ = m.q; stacks.lastR = m.r;
+    stacksRender();
+  }
+  function slotAddr(j) {
+    const off = stacks.wall * PER_WALL + j;
+    if (B.compare(stacks.q, stacks.maxQ) === 0 && off > stacks.lastR) return null;
+    return B.mulAdd(stacks.F, stacks.q, PER_HEX, off);
+  }
+  // Floor plan: a pointy-top hexagon. Sides 0, 2, 3, 5 are walls; 1 and 4 are open.
+  const HEX_WALLS = [{ side: 5, n: 1 }, { side: 0, n: 2 }, { side: 2, n: 3 }, { side: 3, n: 4 }];
+  function hexPt(i, r) { const a = (-90 + 60 * i) * Math.PI / 180; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; }
+  function buildPlan() {
+    const svg = $('#hexplan'), NS = 'http://www.w3.org/2000/svg', R = 80, RI = 64;
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+    const poly = pts => pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    el('polygon', { class: 'floor', points: poly([0, 1, 2, 3, 4, 5].map(i => hexPt(i, R))) });
+    HEX_WALLS.forEach((wdef, w) => {
+      const i = wdef.side, j = (i + 1) % 6;
+      const g = el('g', {});
+      const band = el('polygon', { class: 'wall', points: poly([hexPt(i, R), hexPt(j, R), hexPt(j, RI), hexPt(i, RI)]), tabindex: '0', role: 'button', 'aria-label': 'Wall ' + wdef.n }, g);
+      band.dataset.wall = w;
+      for (let k = 1; k < 5; k++) { const r = RI + (R - RI) * k / 5; el('line', { class: 'shelfline', x1: hexPt(i, r)[0], y1: hexPt(i, r)[1], x2: hexPt(j, r)[0], y2: hexPt(j, r)[1] }, g); }
+      const mid = [(hexPt(i, RI - 10)[0] + hexPt(j, RI - 10)[0]) / 2, (hexPt(i, RI - 10)[1] + hexPt(j, RI - 10)[1]) / 2];
+      el('text', { x: mid[0], y: mid[1] + 3, 'text-anchor': 'middle' }, g).textContent = String(wdef.n);
+      const pick = () => { stacks.wall = w; stacks.sel = Math.min(stacks.sel, PER_WALL - 1); stacksRender(); };
+      band.addEventListener('click', pick);
+      band.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    });
+    [{ side: 1, dir: 1, label: 'next' }, { side: 4, dir: -1, label: 'previous' }].forEach(d => {
+      const i = d.side, j = (i + 1) % 6;
+      const a = hexPt(i, R), b = hexPt(j, R), dx = d.dir * 16;
+      const door = el('polygon', { class: 'door', points: poly([[a[0], a[1] + 18], [a[0] + dx, a[1] + 18], [b[0] + dx, b[1] - 18], [b[0], b[1] - 18]]), tabindex: '0', role: 'button', 'aria-label': 'Go to the ' + d.label + ' hexagon' });
+      el('text', { x: a[0] + dx / 2, y: 104, 'text-anchor': 'middle' }).textContent = d.dir > 0 ? '»' : '«';
+      const go = () => hexStep(d.dir);
+      door.addEventListener('click', go);
+      door.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    const shaft = el('polygon', { class: 'shaft', points: poly([0, 1, 2, 3, 4, 5].map(i => hexPt(i, 20))), tabindex: '0', role: 'button', 'aria-label': 'Drop down the shaft to a random hexagon' });
+    shaft.addEventListener('click', hexRandom);
+    shaft.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hexRandom(); } });
+  }
+  function hexStep(dir) {
+    const Fm = stacks.F;
+    if (dir > 0) stacks.q = B.compare(stacks.q, stacks.maxQ) >= 0 ? new Uint8Array(Fm.nb) : B.add(Fm, stacks.q, 1);
+    else stacks.q = stacks.q.every(b => b === 0) ? new Uint8Array(stacks.maxQ) : B.add(Fm, stacks.q, -1);
+    stacksRender();
+  }
+  function hexRandom() { stacksFrom(stacks.F.random()); }
+  let hexDecToken = 0, markedRect = null;
+  function stacksRender() {
+    const Fm = stacks.F, my = ++stacks.token;
+    markedRect = null;
+    $$('#hexplan .wall').forEach(p => p.classList.toggle('on', +p.dataset.wall === stacks.wall));
+    const W = 32 * CELL_W, H = 5 * (CELL_H + PLANK) + PLANK;
+    wallCanvas.width = W; wallCanvas.height = H;
+    const ctx = wallCanvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#003366';
+    for (let s = 0; s <= 5; s++) ctx.fillRect(0, s * (CELL_H + PLANK), W, PLANK);
+    const tw = CELL_W - 2, th = CELL_H - 2;
+    let j = 0;
+    const chunk = () => {
+      if (my !== stacks.token) return;
+      const t0 = performance.now();
+      while (j < PER_WALL && performance.now() - t0 < 24) {
+        const x = (j % PER_SHELF) * CELL_W, y = PLANK + Math.floor(j / PER_SHELF) * (CELL_H + PLANK);
+        const a = slotAddr(j);
+        if (a) {
+          ctx.fillStyle = '#000000'; ctx.fillRect(x, y, CELL_W, CELL_H);
+          const t = thumbnail(Fm, Fm.unpack(Fm.forward(a)), tw, th);
+          ctx.putImageData(new ImageData(t, tw, th), x + 1, y + 1);
+        } else { ctx.fillStyle = '#cccccc'; ctx.fillRect(x + 1, y + 1, tw, th); }
+        j++;
+      }
+      if (j < PER_WALL) later(chunk); else wallMark();
+    };
+    chunk();
+    stacksInfo();
+    const myDec = ++hexDecToken;
+    $('#st-hex').textContent = '…';
+    toDec(stacks.q).then(d => {
+      if (myDec !== hexDecToken) return;
+      $('#st-hex').textContent = shortDigits(d);
+      $('#crumbs').innerHTML = '';
+      const parts = ['Hexagon ' + shortDigits(d, 8), 'Wall ' + HEX_WALLS[stacks.wall].n, 'Shelf ' + (Math.floor(stacks.sel / PER_SHELF) + 1), 'Frame ' + (stacks.sel % PER_SHELF + 1)];
+      parts.forEach((p, i) => { if (i) $('#crumbs').append(' › '); const b = document.createElement(i === parts.length - 1 ? 'b' : 'span'); b.textContent = p; $('#crumbs').append(b); });
+    }, () => {});
+  }
+  function wallMark() {
+    const ctx = wallCanvas.getContext('2d');
+    if (markedRect) { const [x, y, img] = markedRect; ctx.putImageData(img, x, y); }
+    const x = (stacks.sel % PER_SHELF) * CELL_W, y = PLANK + Math.floor(stacks.sel / PER_SHELF) * (CELL_H + PLANK);
+    markedRect = [x, y, ctx.getImageData(x, y, CELL_W, CELL_H)];
+    ctx.strokeStyle = '#ff9900'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, CELL_W - 2, CELL_H - 2);
+  }
+  let stDecToken = 0;
+  function stacksInfo() {
+    $('#st-wall').textContent = HEX_WALLS[stacks.wall].n + ' of 4';
+    $('#st-shelf').textContent = (Math.floor(stacks.sel / PER_SHELF) + 1) + ' of 5';
+    $('#st-frame').textContent = (stacks.sel % PER_SHELF + 1) + ' of 32';
+    const a = slotAddr(stacks.sel), my = ++stDecToken;
+    $('#st-open').disabled = !a;
+    if (!a) { $('#st-call').textContent = 'empty: past the last shelf'; return; }
+    $('#st-call').textContent = '…';
+    toDec(a).then(d => { if (my === stDecToken) $('#st-call').textContent = shortDigits(d); }, () => {});
+    const crumbs = $$('#crumbs b, #crumbs span');
+    if (crumbs.length === 4) {
+      crumbs[1].textContent = 'Wall ' + HEX_WALLS[stacks.wall].n;
+      crumbs[2].textContent = 'Shelf ' + (Math.floor(stacks.sel / PER_SHELF) + 1);
+      crumbs[3].textContent = 'Frame ' + (stacks.sel % PER_SHELF + 1);
+    }
+  }
+  wallCanvas.addEventListener('click', e => {
+    const r = wallCanvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) * wallCanvas.width / r.width, y = (e.clientY - r.top) * wallCanvas.height / r.height;
+    const col = Math.floor(x / CELL_W), row = Math.floor((y - PLANK) / (CELL_H + PLANK));
+    if (col < 0 || col >= PER_SHELF || row < 0 || row >= 5) return;
+    stacks.sel = row * PER_SHELF + col;
+    wallMark(); stacksInfo();
+  });
+  wallCanvas.addEventListener('dblclick', () => $('#st-open').click());
+  $('#hex-prev').addEventListener('click', () => hexStep(-1));
+  $('#hex-next').addEventListener('click', () => hexStep(1));
+  $('#hex-random').addEventListener('click', hexRandom);
+  $('#st-open').addEventListener('click', () => {
+    const a = slotAddr(stacks.sel); if (!a) return;
+    arch.count = 1; $('#onview').value = '1'; arch.sel = 0; archShow(a); location.hash = 'archive';
+  });
+  buildPlan();
+
+  // ---- procession ---------------------------------------------------------------------
+  const proc = { addr: null, n: 0n, timer: null };
+  const procBtn = $('#proc-play'), procRate = $('#proc-rate');
+  function procMax() { return F.P < 4096 ? 3 : 24; }
+  function procRender() { drawVals($('#proc-canvas'), F, F.unpack(F.forward(proc.addr))); $('#proc-n').textContent = proc.n.toLocaleString('en-US'); }
+  function procReset() {
+    procPlay(false);
+    proc.addr = F.zero(); proc.n = 0n;
+    const max = procMax();
+    Array.from(procRate.options).forEach(o => { o.disabled = +o.value > max; });
+    if (+procRate.value > max) procRate.value = String(max);
+    $('#proc-limit').hidden = max >= 24;
+    $('#proc-total').innerHTML = totalHTML(F);
+    $('#proc-done').hidden = true;
+    procEta(); procRender();
+  }
+  function procEta() {
+    const rate = +procRate.value;
+    const log10s = F.log10Total - Math.log10(rate);
+    let text;
+    if (log10s > Math.log10(3.15576e7 * 1e6)) {
+      const y = log10s - Math.log10(3.15576e7);
+      text = sciHTML(y) + ' years';
+    } else {
+      const s = Math.pow(10, log10s);
+      text = s < 120 ? Math.round(s) + ' seconds' : s < 7200 ? Math.round(s / 60) + ' minutes' : s < 172800 ? Math.round(s / 3600) + ' hours' : s < 3.15576e7 * 2 ? fmt(Math.round(s / 86400)) + ' days' : fmt(Math.round(s / 3.15576e7)) + ' years';
+    }
+    $('#proc-eta').innerHTML = text;
+  }
+  function procStep() {
+    proc.addr = B.add(F, proc.addr, 1); proc.n += 1n;
+    if (F.totalBig && proc.n >= F.totalBig) { proc.n = 0n; $('#proc-done').hidden = false; }
+    procRender();
+  }
+  function procPlay(on) {
+    clearInterval(proc.timer); proc.timer = null;
+    if (on) proc.timer = setInterval(procStep, 1000 / Math.min(+procRate.value, procMax()));
+    procBtn.setAttribute('aria-pressed', String(!!on));
+    procBtn.textContent = on ? 'Pause' : (proc.n > 0n ? 'Resume' : 'Start');
+  }
+  procBtn.addEventListener('click', () => procPlay(!proc.timer));
+  $('#proc-reset').addEventListener('click', () => { const was = !!proc.timer; procReset(); if (was) procPlay(true); });
+  procRate.addEventListener('change', () => { procEta(); if (proc.timer) procPlay(true); });
+
+  // ---- spectrum -----------------------------------------------------------------------
+  const TOTAL = 1 << 24;
+  const spec = { perm: null, start: 0, step: 0, timer: null };
+  const ribbon = $('#ribbon');
+  for (let i = 0; i < 48; i++) ribbon.appendChild(document.createElement('div'));
+  function colorPerm(key) {
+    const k = [key >>> 0, Math.imul(key, 0x85ebca6b) >>> 0, Math.imul(key, 0xc2b2ae35) >>> 0, Math.imul(key ^ 0x27d4eb2f, 0x165667b1) >>> 0];
+    const f = (x, r) => { let h = Math.imul(x ^ k[r], 0x45d9f3b); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return h & 0xfff; };
+    return i => { let L = (i >>> 12) & 0xfff, R = i & 0xfff; for (let r = 0; r < 4; r++) { const t = L ^ f(R, r); L = R; R = t; } return (L << 12) | R; };
+  }
+  const hex6 = c => '#' + c.toString(16).padStart(6, '0');
+  const specAt = s => spec.perm((spec.start + s) % TOTAL);
+  function specRender() {
+    const c = specAt(spec.step), r = c >> 16, g = (c >> 8) & 255, b = c & 255;
+    const sw = $('#swatch');
+    sw.style.background = hex6(c);
+    sw.style.color = (0.2126 * r + 0.7152 * g + 0.0722 * b) > 140 ? '#000000' : '#ffffff';
+    $('#swatch-hex').textContent = hex6(c);
+    $('#swatch-rgb').textContent = 'rgb ' + r + ' ' + g + ' ' + b;
+    $('#spec-step').textContent = fmt(spec.step + 1) + ' of ' + fmt(TOTAL);
+    const cells = ribbon.children;
+    for (let i = 0; i < 48; i++) cells[i].style.background = hex6(specAt((spec.step - 47 + i + TOTAL) % TOTAL));
+  }
+  function specEta() { $('#spec-eta').textContent = 'about ' + fmt(Math.round(TOTAL / +$('#spec-rate').value / 86400)) + ' days'; }
+  function specNew() { const r = new Uint32Array(2); crypto.getRandomValues(r); spec.perm = colorPerm(r[0]); spec.start = r[1] % TOTAL; spec.step = 47; specRender(); }
+  const specBtn = $('#spec-play');
+  function specPlay(on) {
+    clearInterval(spec.timer); spec.timer = null;
+    if (on) spec.timer = setInterval(() => { spec.step = (spec.step + 1) % TOTAL; specRender(); }, 1000 / Math.min(3, +$('#spec-rate').value));
+    specBtn.setAttribute('aria-pressed', String(!!on));
+    specBtn.textContent = on ? 'Pause' : 'Start';
+  }
+  specBtn.addEventListener('click', () => specPlay(!spec.timer));
+  $('#spec-new').addEventListener('click', specNew);
+  $('#spec-rate').addEventListener('change', () => { specEta(); if (spec.timer) specPlay(true); });
+
+  // ---- start --------------------------------------------------------------------------
+  window.addEventListener('hashchange', showRoom);
+  let startF = F, startN = null;
+  try {
+    const q = new URLSearchParams(location.search);
+    startF = B.parseFormatId(q.get('f')) || F;
+    startN = q.get('n');
+  } catch (e) { /* no query string here */ }
+  F = startF;
+  sizeSel.value = F.w + 'x' + F.h; depthSel.value = F.depth.id;
+  $('#fmt-total').innerHTML = totalHTML(F);
+  $('#shelf-no').placeholder = F.n <= 53 ? '0 to ' + fmt(F.total - 1) : 'for example 42';
+  arch.addr = F.random();
+  procReset();
+  specNew(); specEta();
+  showRoom();
+  if (startN) parseShelf(F, startN).then(a => archShow(a), () => archShow(F.random()));
+  else archShow(arch.addr);
+  srch.source = samplePicture(); srch.name = 'Example picture, drawn by this page. Search your own above.';
+  runSearch();
+
+  // Hooks for the promo recording; harmless otherwise.
+  window.Pinacotheca = {
+    setFormat: (w, h, d, addr) => setFormat(B.format(w, h, d), addr), archShow, B, get F() { return F; },
+    sortTick: () => { sortTick(); return sorter.done; }, sortReset,
+  };
+})();
+
+</script>
+</body>
+</html>

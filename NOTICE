@@ -1,0 +1,22 @@
+Pinacotheca of Babel
+https://github.com/myceliation/babel
+
+A re-creation of:
+
+  - Jonathan Basile, the Babel Image Archives (https://babelia.libraryofbabel.info/)
+    and The Library of Babel (https://libraryofbabel.info/), 2015.
+  - After Jorge Luis Borges, "La biblioteca de Babel" (1941).
+
+The code, scramble and design here are this project's own; no code, images or text
+from libraryofbabel.info are included.
+
+The curve layout in Sort and Catalogue follows the generalized Hilbert curve
+algorithm of Jakub Červený's gilbert2d (https://github.com/jakubcerveny/gilbert).
+
+Design references:
+  - Steve Krug, Don't Make Me Think. New Riders, 2000.
+  - Patrick J. Lynch and Sarah Horton, Web Style Guide, 2nd ed. Yale University Press, 2002.
+
+Fonts: the page asks for Verdana, Georgia and Courier New from the visitor's own
+system. Gelasio (SIL Open Font License 1.1) loads from Google Fonts as a stand-in
+for Georgia where Georgia is missing.
